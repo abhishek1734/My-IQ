@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import Image from 'next/image';
+import johnsonPortrait from '../public/katherine-johnson.webp';
 import { FAQ } from '../components/faq';
 
 export const metadata = { alternates: { canonical: '/' } };
@@ -104,6 +106,47 @@ export default function Home() {
         </article>)}
       </div>
     </section>
+    <div className="wrap section perspective-sections">
+      <section className="split-section" id="where-you-stand" aria-labelledby="stand-title">
+        <div className="stand-copy">
+          <h2 id="stand-title">Where you stand</h2>
+          <p>A percentile places a score within a comparison group. Here’s how to read one.</p>
+          <ul className="stand-checklist">
+            <li><Check size={19} aria-hidden="true" />A percentile depends on who is in the comparison group.</li>
+            <li><Check size={19} aria-hidden="true" />The same score can fall at different percentiles in different groups.</li>
+            <li><Check size={19} aria-hidden="true" />Your Cogniva report shows how many practice questions you answered correctly.</li>
+          </ul>
+        </div>
+        <div className="stand-stage">
+          <div className="card stand-card">
+            <span className="eyebrow">Illustrative ranking</span>
+            <div className="stand-metrics">
+              <div><span>Example percentile</span><strong>80th</strong></div>
+              <div><span>Scores below yours</span><strong>80 of 100</strong></div>
+            </div>
+            <div className="stand-dots" aria-hidden="true">
+              {Array.from({ length: 100 }, (_, index) => <span key={index} className={index < 80 ? 'stand-dot-filled' : undefined} />)}
+            </div>
+            <p>This example uses a hypothetical group of 100 people. Cogniva practice results do not include a population ranking.</p>
+          </div>
+        </div>
+      </section>
+      <section className="history-feature" id="skills-in-history" aria-labelledby="history-feature-title">
+        <div className="history-feature-image">
+          <Image src={johnsonPortrait} unoptimized alt="Illustrated portrait of Katherine Johnson with orbital paths behind her" sizes="(max-width: 700px) 100vw, (max-width: 1023px) 36vw, 400px" />
+        </div>
+        <div className="history-feature-copy">
+          <h2 id="history-feature-title">Cognitive skills in history</h2>
+          <p>Katherine Johnson used mathematical reasoning to calculate trajectories for early NASA spaceflights.</p>
+          <Link className="history-feature-link" href="/courses">Explore the learning library <ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+        <dl className="history-feature-examples">
+          <div><dt>Katherine Johnson</dt><dd>Orbital calculations</dd></div>
+          <div><dt>Ada Lovelace</dt><dd>Early computing algorithms</dd></div>
+          <div><dt>Florence Nightingale</dt><dd>Visualizing health data</dd></div>
+        </dl>
+      </section>
+    </div>
     <section className="tint" id="practice-resources" aria-label="Practice resources">
       <div className="wrap section cards three resource-cards">
         <article className="card resource-card">
