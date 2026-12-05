@@ -15,7 +15,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .skip{position:absolute;top:10px;left:10px;z-index:10;background:white;padding:12px;transform:translateY(-150%)}
 .skip:focus{transform:none}
 .wrap{width:calc(100% - 96px);max-width:1280px;margin-inline:auto}
-.header{background:var(--surface);border-bottom:1px solid var(--border);position:relative;z-index:2}
+.header{background:var(--surface);position:relative;z-index:2}
 .nav-wrap{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .logo{display:inline-flex;align-items:center;white-space:nowrap;font-size:25px;font-weight:800;gap:8px}
 .logo-mark{display:grid;place-items:center;width:37px;height:37px;background:var(--primary);color:white;border-radius:11px}
@@ -33,7 +33,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .hero{background:linear-gradient(110deg,#fff 30%,#f7faff);border-bottom:1px solid var(--border)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.97fr);align-items:center;gap:clamp(32px,5vw,78px);min-height:608px;padding-block:64px}
 .eyebrow{display:inline-flex;align-items:center;gap:7px;background:var(--light);color:var(--deep);border:1px solid #dbeafe;border-radius:100px;padding:5px 11px;font-size:13px;font-weight:650}
-.hero h1{margin:19px 0 20px;line-height:1.08;letter-spacing:-.066em}
+.hero h1{margin:0 0 20px;line-height:1.08;letter-spacing:-.066em}
 .hero em{color:var(--primary);font-style:normal}
 .hero-copy>p{max-width:490px;font-size:18px;color:var(--muted);margin-bottom:26px}
 .actions,.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
@@ -59,6 +59,7 @@ small,.score-top small{color:var(--muted)}
 .profile-title{margin-bottom:2px}
 .profile-title svg,.bar-row svg{color:var(--primary)}
 .bar-row{width:100%;text-align:left;display:grid;align-content:center;min-height:44px;gap:4px;border:0;background:transparent;padding:4px;border-radius:6px;font-size:11px}
+.bar-row{transition:background-color .18s}
 .bar-row:hover{background:var(--bg)}
 .bar-row b{margin-left:auto;font-variant-numeric:tabular-nums}
 .track{display:block;height:5px;background:var(--light);border-radius:999px;overflow:hidden}
@@ -137,6 +138,7 @@ small,.score-top small{color:var(--muted)}
 .assessment-page h1{font-size:clamp(25px,4vw,42px)}
 .options{display:grid;gap:10px;border:0;padding:0}
 .option{display:flex;align-items:center;min-height:52px;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.option{transition:background-color .16s,border-color .16s}
 .option:hover,.option.selected{background:var(--light);border-color:var(--primary)}
 .option input{accent-color:var(--primary);width:18px;height:18px;flex:none}
 .progress-line{display:flex;justify-content:space-between;gap:12px;font-size:14px}
@@ -156,3 +158,28 @@ progress{width:100%;height:10px;display:block;accent-color:var(--primary)}
 .certificate>svg{margin:auto;color:var(--primary)}
 @media(max-width:767px){.dashboard-grid{grid-template-columns:1fr}.dashboard-nav{display:flex;flex-wrap:wrap;gap:6px}}
 @media print{body:has(.certificate) *{visibility:hidden}body .certificate,body .certificate *{visibility:visible}.certificate{position:absolute;inset:15mm 10mm auto}.certificate button{display:none}}
+
+.assessment-header-actions,.assessment-stats,.assessment-timer{display:flex;align-items:center}
+.assessment-header-actions{gap:20px}
+.assessment-stats{gap:12px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.assessment-count{color:var(--muted)}
+.assessment-count strong{color:var(--heading);font-weight:650}
+.assessment-timer{gap:6px;background:var(--bg);color:var(--heading);border:1px solid var(--border);border-radius:100px;padding:3px 10px;font-weight:600}
+.assessment-timer svg{color:var(--muted);flex:none}
+.assessment-exit{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:14px;font-weight:600}
+@media(max-width:479px){
+.assessment-header-actions{gap:6px}
+.assessment-stats{gap:7px;font-size:12px}
+.assessment-nav .logo{font-size:20px;gap:5px}
+.assessment-nav .logo-dot{margin-left:-5px}
+.assessment-nav .logo-mark{width:30px;height:30px;border-radius:9px}
+.assessment-nav .logo-mark svg{width:19px;height:19px}
+.assessment-timer{padding-inline:6px;gap:4px}
+.assessment-timer svg{width:13px;height:13px}
+.assessment-exit{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+.motion-entrance,.curve g,.curve path,.bar-row .track span{transform:none!important;opacity:1!important;stroke-dashoffset:0}
+.curve path[stroke-linecap]{stroke-dasharray:none!important}
+.report-marker-pulse{display:none}
+}

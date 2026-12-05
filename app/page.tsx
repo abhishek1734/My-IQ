@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { FAQ } from '../components/faq';
 
 export const metadata = { alternates: { canonical: '/' } };
-import { ArrowDown, ArrowRight, BookOpen, Brain, ChartNoAxesColumnIncreasing, Check, Clock3, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight, BookOpen, Brain, ChartNoAxesColumnIncreasing, Check, Clock3, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
 import { Footer, Header, StartButton } from '../components/site';
 import { ReportPreview } from '../components/report-preview';
 
@@ -24,13 +24,12 @@ export default function Home() {
   return <><Header /><main id="main">
     <section className="hero"><div className="wrap hero-grid">
       <div className="hero-copy">
-        <span className="eyebrow"><Sparkles size={15} /> Cognitive assessment</span>
         <h1>Discover how<br className="desktop-break" /> your <em>mind works.</em></h1>
         <p>Explore your cognitive abilities, understand your strengths, and gain personal insights through a short online assessment.</p>
-        <div className="actions"><StartButton /><Link className="button secondary" href="/sample-report">View sample report <ArrowRight size={16} /></Link></div>
+        <StartButton />
         <div className="hero-meta"><span><Clock3 size={16} /> About 5 minutes</span><span><LockKeyhole size={16} /> No account required</span></div>
       </div>
-      <ReportPreview />
+      <ReportPreview animated />
     </div></section>
     <div className="trust"><div className="wrap trust-grid">
       <Link href="/methodology"><ListChecks size={22} /><span><strong>Clear methodology</strong><small>See what each question measures</small></span></Link>

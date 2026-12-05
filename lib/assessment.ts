@@ -28,7 +28,7 @@ export const questions: Question[] = [
 export const practice: Question = { category: 'Numerical reasoning', prompt: 'Which number comes next? 2, 4, 6, 8, …', options: ['9', '10', '11', '12'], correct: 1 };
 export const attemptKey = 'cogniva-attempt-v1';
 export const historyKey = 'cogniva-results-v1';
-export type Attempt = { id: string; index: number; answers: Array<number | null> };
+export type Attempt = { id: string; index: number; elapsedMs: number; answers: Array<number | null> };
 export type Result = { id: string; version: 1; completedAt: string; answers: number[] };
 
 export function score(result: Result) {

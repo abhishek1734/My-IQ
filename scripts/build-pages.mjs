@@ -9,7 +9,7 @@ const basePath = process.env.PAGES_BASE_PATH ?? '/My-IQ';
 const origin = process.env.PAGES_ORIGIN ?? 'https://abhishek1734.github.io';
 const output = resolve(root, 'out');
 const pages = ['[topic]', 'assessment', 'dashboard', 'report', 'sample-report'];
-const publicComponents = ['assessment', 'faq', 'report-preview', 'results', 'site', 'training'];
+const publicComponents = ['assessment', 'faq', 'motion-entrance', 'report-preview', 'results', 'site', 'training'];
 
 function write(path, content) {
   const target = join(stage, path);
@@ -20,7 +20,7 @@ function write(path, content) {
 try {
   for (const path of [
     'package.json', 'tsconfig.json', 'postcss.config.mjs',
-    'app/layout.tsx', 'app/page.tsx', 'app/style.css', 'app/robots.ts', 'app/sitemap.ts',
+    'app/layout.tsx', 'app/template.tsx', 'app/page.tsx', 'app/style.css', 'app/robots.ts', 'app/sitemap.ts',
     'lib/assessment.ts', 'lib/brand.ts',
     ...pages.map(page => 'app/' + page),
     ...publicComponents.map(component => 'components/' + component + '.tsx'),
