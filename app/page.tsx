@@ -52,7 +52,7 @@ const abilities = [
 ];
 
 export default function Home() {
-  return <><Header /><main id="main">
+  return <><Header sticky /><main id="main" className="home-main">
     <section className="hero"><div className="wrap hero-grid">
       <div className="hero-copy">
         <h1>Discover how<br className="desktop-break" /> your <em>mind works.</em></h1>

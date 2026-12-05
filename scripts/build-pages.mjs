@@ -9,7 +9,7 @@ const basePath = process.env.PAGES_BASE_PATH ?? '/My-IQ';
 const origin = process.env.PAGES_ORIGIN ?? 'https://abhishek1734.github.io';
 const output = resolve(root, 'out');
 const pages = ['[topic]', 'assessment', 'dashboard', 'report', 'sample-report'];
-const publicComponents = ['assessment', 'assessment-visuals', 'faq', 'mobile-navigation', 'motion-entrance', 'report-preview', 'results', 'site', 'training'];
+const publicComponents = ['assessment', 'assessment-visuals', 'faq', 'mobile-navigation', 'motion-entrance', 'report-preview', 'results', 'scroll-header', 'site', 'training'];
 
 function write(path, content) {
   const target = join(stage, path);

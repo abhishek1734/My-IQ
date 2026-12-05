@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, Brain } from 'lucide-react';
 import { brand } from '../lib/brand';
 import { MobileNavigation } from './mobile-navigation';
+import { ScrollHeader } from './scroll-header';
 
 const navigation = [
   ['How it works', '/#how-it-works'],
@@ -18,13 +19,14 @@ export function StartButton({ label = 'Start IQ test' }: { label?: string }) {
   return <Link className="button primary" href="/assessment">{label}<ArrowRight size={17} /></Link>;
 }
 
-export function Header() {
-  return <header className="header"><div className="wrap nav-wrap">
+export function Header({ sticky = false }: { sticky?: boolean }) {
+  const navigationContent = <div className="wrap nav-wrap">
     <Logo />
     <nav className="desktop-nav" aria-label="Primary">{navigation.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>
     <div className="nav-actions"><Link className="sign-in" href="/sign-in">Sign in</Link><StartButton /></div>
     <MobileNavigation links={navigation} logo={<Logo />} start={<StartButton />} />
-  </div></header>;
+  </div>;
+  return sticky ? <ScrollHeader>{navigationContent}</ScrollHeader> : <header className="header">{navigationContent}</header>;
 }
 
 export function Footer() {
