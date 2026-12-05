@@ -15,11 +15,11 @@ Run `npm run build` to verify the production build. Run `npm run start -- --host
 
 ## Assessment
 
-The versioned question set contains 12 original questions and reports raw correct-answer counts. It has no validated IQ conversion or normative comparisons. Demonstration data lives in the sample report component. Guest drafts and results stay in browser storage. The guest dashboard provides a control to clear them.
+The current question set contains 16 original scored questions and two optional unscored reflections. Saved attempts and reports retain their original question-set version. Reports use raw correct-answer counts. It has no validated IQ conversion or normative comparisons. Demonstration data lives in the sample report component. Guest drafts and results stay in browser storage. The guest dashboard provides a control to clear them.
 
 ## Optional account setup
 
-Copy `.env.example` to `.env.local` and configure a Supabase project. Apply `supabase/schema.sql` once to a fresh project. Keep email confirmation enabled and configure redirect URLs and SMTP for the intended site. In the confirmation email, link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. In the recovery email, use the same path with `type=recovery`. Configure the site URL and publishable key in Next.js. Keep the service-role key server-only. Account deletion uses it and removes account-owned rows by cascade. The member dashboard imports the latest local result only when the signed-in user selects the import action.
+Copy `.env.example` to `.env.local` and configure a Supabase project. Apply `supabase/schema.sql` once to a fresh project. On an existing database, apply `supabase/migrations/002_versioned_attempts.sql` before importing version 2 results. Keep email confirmation enabled and configure redirect URLs and SMTP for the intended site. In the confirmation email, link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. In the recovery email, use the same path with `type=recovery`. Configure the site URL and publishable key in Next.js. Keep the service-role key server-only. Account deletion uses it and removes account-owned rows by cascade. The member dashboard imports the latest local result only when the signed-in user selects the import action.
 
 ## Optional Stripe test checkout
 

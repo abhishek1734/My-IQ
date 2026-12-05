@@ -91,7 +91,7 @@ function Summary({ result }: { result: Result }) {
 }
 
 function Certificate({ result }: { result: Result }) {
-  return <section id="certificate" className="card certificate stack"><Award size={36} /><h2>Practice completion</h2><p>{brand.name} records completion of the 12-question practice assessment on {date(result.completedAt)}.</p><small>Personal completion record · No public verification</small><div><button className="button secondary" onClick={() => printResultDocument('certificate')}>Print or save certificate as PDF</button></div></section>;
+  return <section id="certificate" className="card certificate stack"><Award size={36} /><h2>Practice completion</h2><p>{brand.name} records completion of the {result.answers.length}-question practice assessment on {date(result.completedAt)}.</p><small>Personal completion record · No public verification</small><div><button className="button secondary" onClick={() => printResultDocument('certificate')}>Print or save certificate as PDF</button></div></section>;
 }
 
 export function Results({ dashboard = false }: { dashboard?: boolean }) {

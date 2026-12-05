@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assessmentMilestones, openingWord, questionForAttempt, questions, score, validAnswers } from '../lib/assessment.ts';
+import { assessmentMilestones, openingWord, questionForAttempt, questionSet, questions, score, validAnswers } from '../lib/assessment.ts';
 
 test('a complete attempt reports two answers for each of the six abilities', () => {
   const answers = questions.map(question => question.correct);
@@ -40,4 +40,25 @@ test('opening-word recall preserves the scoring index and supports earlier draft
   assert.equal(recall.correct, original.correct);
   assert.equal(recall.options[recall.correct], openingWord);
   assert.equal(recall.stimulus, undefined);
+});
+
+test('new results score against their own bank and cannot reuse legacy answer lengths', () => {
+  const bank = questionSet(2);
+  const answers = bank.map(question => question.correct);
+  assert.equal(answers.length, 16);
+  assert.equal(validAnswers(answers, 2), true);
+  assert.equal(validAnswers(answers, 1), false);
+  assert.equal(validAnswers(questions.map(question => question.correct), 2), false);
+  const profile = score({ version: 2, answers });
+  assert.equal(profile.length, 6);
+  assert.equal(profile.reduce((sum, item) => sum + item.correct, 0), 16);
+  assert(profile.every(item => item.total > 0 && item.correct === item.total));
+});
+
+test('visual options and their accessible labels describe the same tiles', () => {
+  for (const question of questionSet(2).filter(question => question.diagram)) {
+    const { options, diagram } = question;
+    assert.equal(options.length, new Set(diagram.choices).size);
+    assert.deepEqual(options, diagram.choices.map(choice => diagram.labels[choice]));
+  }
 });

@@ -5,33 +5,35 @@ import { useEffect, useRef, useState, type Ref } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock3, Flag, Sparkles, Zap } from 'lucide-react';
 import { Logo } from './site';
 import { MotionEntrance } from './motion-entrance';
-import { QuestionVisual, Shape } from './assessment-visuals';
-import { ageRanges, educationLevels, assessmentMilestones, attemptKey, historyKey, openingWord, questionForAttempt, questions, readResults, validAnswers, type Attempt, type Background, type Result } from '../lib/assessment';
+import { DiagramTile, QuestionVisual, Shape } from './assessment-visuals';
+import { ageRanges, agreementChoices, educationLevels, assessmentMilestones, attemptKey, historyKey, isAssessmentVersion, latestAssessmentVersion, openingWord, questionForAttempt, questionSet, readResults, reflections, validAnswers, type Attempt, type Background, type Question, type Result } from '../lib/assessment';
 
-const milestones = assessmentMilestones(questions.length);
-const delayedMemoryIndex = questions.length - 3;
-const recallStimulus = questions.at(-1)?.stimulus;
 type Notice = { title: string; message: string; action?: 'resume' | 'exit' | 'restart' };
 
 function readAttempt(): Attempt | null {
   try {
     const draft = JSON.parse(localStorage.getItem(attemptKey) ?? 'null');
+    const version = draft?.version === undefined ? 1 : draft.version;
+    if (!isAssessmentVersion(version)) return null;
+    const questions = questionSet(version);
     if (!draft || typeof draft.id !== 'string' || !Number.isInteger(draft.index) ||
       draft.index < 0 || draft.index >= questions.length || !Array.isArray(draft.answers) ||
       draft.answers.length !== questions.length ||
       !questions.every((question, index) => draft.answers[index] === null ||
         (Number.isInteger(draft.answers[index]) && draft.answers[index] >= 0 && draft.answers[index] < question.options.length))) return null;
     const elapsedMs = Number.isFinite(draft.elapsedMs) && draft.elapsedMs >= 0 ? draft.elapsedMs : 0;
-    const backgroundStep = validAnswers(draft.answers) && (draft.backgroundStep === 'age' || draft.backgroundStep === 'education')
+    const backgroundStep = validAnswers(draft.answers, version) && (draft.backgroundStep === 'age' || draft.backgroundStep === 'education')
       ? draft.backgroundStep : undefined;
     const answered = draft.answers.filter((value: number | null) => value !== null).length;
-    const milestone = !backgroundStep && milestones.includes(draft.milestone) && draft.milestone === answered
+    const milestone = !backgroundStep && assessmentMilestones(questions.length).includes(draft.milestone) && draft.milestone === answered
       ? draft.milestone : undefined;
+    const reflection = version === 2 && !backgroundStep && draft.reflection === answered && reflections[answered]
+      ? answered : undefined;
     const background = {
       age: ageRanges.find(item => item === draft.background?.age),
       education: educationLevels.find(item => item === draft.background?.education),
     };
-    return { ...draft, elapsedMs, backgroundStep, milestone, background, memorySeen: draft.memorySeen === true, openingWordSeen: draft.openingWordSeen === true };
+    return { ...draft, version, elapsedMs, backgroundStep, milestone, reflection, background, memorySeen: draft.memorySeen === true, openingWordSeen: draft.openingWordSeen === true };
   } catch {
     return null;
   }
@@ -42,7 +44,7 @@ function elapsedTime(clock: { accumulatedMs: number; startedAt: number | null })
 }
 
 function createAttempt(): Attempt {
-  return { id: crypto.randomUUID(), index: 0, elapsedMs: 0, answers: questions.map(() => null) };
+  return { id: crypto.randomUUID(), version: latestAssessmentVersion, index: 0, elapsedMs: 0, answers: questionSet(latestAssessmentVersion).map(() => null) };
 }
 
 function persistAttempt(attempt: Attempt): Notice | null {
@@ -87,7 +89,7 @@ function MemorySequence({ stimulus, heading, reveal, delayed = false }: {
     <h1 ref={heading} tabIndex={-1}>Memorize this {isNumberSequence ? 'number' : 'word'} sequence</h1>
     {delayed && <p>You’ll recall it after the next two questions.</p>}
     <div className="memory-panel">
-      <ol className="memory-sequence" aria-label={isNumberSequence ? 'Number sequence' : 'Word sequence'}>
+      <ol className="memory-sequence" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }} aria-label={isNumberSequence ? 'Number sequence' : 'Word sequence'}>
         {items.map((item, index) => <li key={index} className={isNumberSequence ? 'number-tile' : undefined}>{item}</li>)}
       </ol>
       {!untimed && <div className="memory-track" aria-hidden="true"><span style={{ animationDuration: memoryDuration + 's' }} /></div>}
@@ -100,15 +102,15 @@ function MemorySequence({ stimulus, heading, reveal, delayed = false }: {
   </div>;
 }
 
-function AnswerButtons({ options, onAnswer, selected, visual = false }: {
-  options: readonly string[]; onAnswer: (index: number) => void; selected?: number | null; visual?: boolean;
+function AnswerButtons({ options, onAnswer, selected, visual = false, diagram, agreement = false }: {
+  options: readonly string[]; onAnswer: (index: number) => void; selected?: number | null; visual?: boolean; diagram?: Question['diagram']; agreement?: boolean;
 }) {
-  return <div className={visual ? 'options visual-options' : 'options'} role="group" aria-label="Choose one answer">
+  return <div className={'options' + (visual ? ' visual-options' : '') + (agreement ? ' agreement-options' : '')} role="group" aria-label="Choose one answer">
     {options.map((option, index) => <button type="button" key={option}
       className={selected === index ? 'option assessment-option selected' : 'option assessment-option'}
       onClick={() => onAnswer(index)}>
       <span className="option-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
-      {visual && <span className="visual-answer-shape"><Shape name={option} size={30} /></span>}
+      {visual && <span className="visual-answer-shape">{diagram ? <DiagramTile kind={diagram.kind} value={diagram.choices[index]} /> : <Shape name={option} size={30} />}</span>}
       <span className={visual ? 'sr-only' : undefined}>{option}</span>
       {selected === index && <span className="sr-only">Previous answer</span>}
       {!visual && <ArrowRight className="option-arrow" size={17} aria-hidden="true" />}
@@ -204,10 +206,13 @@ export function Assessment() {
       pause();
     };
   }, [phase, attempt?.id]);
+  const questions = questionSet(attempt?.version ?? latestAssessmentVersion);
+  const milestones = assessmentMilestones(questions.length);
+  const recallStimulus = attempt?.version === 1 ? questions.at(-1)?.stimulus : undefined;
   const answered = attempt?.answers.filter(answer => answer !== null).length ?? 0;
   const showOpeningWord = attempt?.index === 0 && !attempt.openingWordSeen && answered === 0;
-  const showDelayedMemory = Boolean(recallStimulus && attempt?.index === delayedMemoryIndex && !attempt.memorySeen && !attempt.backgroundStep);
-  const view = [phase, attempt?.id, attempt?.index, revealed, attempt?.milestone, attempt?.backgroundStep, showOpeningWord, showDelayedMemory].join(':');
+  const showDelayedMemory = Boolean(recallStimulus && attempt?.index === questions.length - 3 && !attempt.memorySeen && !attempt.backgroundStep);
+  const view = [phase, attempt?.id, attempt?.index, revealed, attempt?.milestone, attempt?.reflection, attempt?.backgroundStep, showOpeningWord, showDelayedMemory].join(':');
   useEffect(() => {
     if (previousView.current !== view && phase !== 'loading') heading.current?.focus();
     previousView.current = view;
@@ -227,11 +232,11 @@ export function Assessment() {
   function move(index: number) {
     if (!attempt) return;
     setRevealed(false);
-    save({ ...attempt, index, milestone: undefined, backgroundStep: undefined });
+    save({ ...attempt, index, milestone: undefined, reflection: undefined, backgroundStep: undefined });
   }
 
   function finish(attempt: Attempt, answers: number[]) {
-    const result: Result = { id: attempt.id, version: 1, completedAt: new Date().toISOString(), answers, background: attempt.background };
+    const result: Result = { id: attempt.id, version: attempt.version, completedAt: new Date().toISOString(), answers, background: attempt.background };
     try {
       const previous = readResults().filter(item => item.id !== result.id);
       localStorage.setItem(historyKey, JSON.stringify([result, ...previous]));
@@ -250,8 +255,8 @@ export function Assessment() {
 
     const answers = current.answers.map((answer, index) => index === current.index ? value : answer);
     const count = answers.filter(answer => answer !== null).length;
-    if (validAnswers(answers)) {
-      save({ ...current, answers, milestone: undefined, backgroundStep: 'age' });
+    if (validAnswers(answers, current.version)) {
+      save({ ...current, answers, milestone: undefined, reflection: undefined, backgroundStep: 'age' });
       return;
     }
 
@@ -262,13 +267,14 @@ export function Assessment() {
     }
 
     const milestone = count > answered && milestones.includes(count) ? count : undefined;
+    const reflection = current.version === 2 && count > answered && reflections[count] ? count : undefined;
     setRevealed(false);
-    save({ ...current, answers, index: current.index + 1, milestone });
+    save({ ...current, answers, index: current.index + 1, milestone, reflection });
   }
 
   function answerBackground(value?: Background['age'] | Background['education']) {
     const current = draftRef.current;
-    if (!current || !validAnswers(current.answers)) {
+    if (!current || !validAnswers(current.answers, current.version)) {
       setIssue({ title: 'Assessment incomplete', message: 'Answer the remaining questions before opening your report.', action: 'resume' });
       return;
     }
@@ -314,11 +320,17 @@ export function Assessment() {
       {showOpeningWord ? <section className="opening-memory stack">
         <span className="eyebrow">Working memory</span>
         <h1 ref={heading} tabIndex={-1}>Keep this word in mind</h1>
-        <p>We’ll ask you to recognize it after a few other questions.</p>
+        <p>We’ll ask you to recognize it later in the assessment.</p>
         <div className="opening-memory-word">{openingWord}</div>
         <button className="button primary" onClick={() => save({ ...attempt, openingWordSeen: true })}>
           I’m ready <ArrowRight size={16} aria-hidden="true" />
         </button>
+      </section> : attempt.reflection ? <section className="assessment-background stack">
+        <span className="eyebrow">Optional reflection</span>
+        <h1 ref={heading} tabIndex={-1}>{reflections[attempt.reflection]}</h1>
+        <p>Your response doesn’t affect your score.</p>
+        <AnswerButtons options={agreementChoices} agreement onAnswer={() => save({ ...attempt, reflection: undefined })} />
+        <button className="text-link" onClick={() => save({ ...attempt, reflection: undefined })}>Skip reflection <ArrowRight size={16} /></button>
       </section> : attempt.milestone ? <section className="assessment-milestone stack">
         <span className="eyebrow">{answered} of {questions.length} answered</span>
         <h1 ref={heading} tabIndex={-1}>{answered >= milestones.at(-1)! ? 'You’re nearly there' : answered >= questions.length / 2 ? 'You’ve reached the halfway point' : 'You’re off to a strong start'}</h1>
@@ -343,9 +355,9 @@ export function Assessment() {
           question.stimulus && !revealed && !(attempt.index === questions.length - 1 && attempt.memorySeen)
           ? <MemorySequence stimulus={question.stimulus} heading={heading} reveal={setRevealed} /> : <>
           <h1 ref={heading} tabIndex={-1}>{question.prompt}</h1>
-          <div className={question.pattern || question.visual ? 'visual-question' : undefined}>
+          <div className={question.pattern || question.visual || question.diagram ? 'visual-question' : undefined}>
             <QuestionVisual question={question} />
-            <AnswerButtons options={question.options} onAnswer={answerQuestion} selected={attempt.answers[attempt.index]} visual={Boolean(question.pattern)} />
+            <AnswerButtons options={question.options} onAnswer={answerQuestion} selected={attempt.answers[attempt.index]} visual={Boolean(question.pattern || question.diagram)} diagram={question.diagram} />
           </div>
         </>}
         <div className="assessment-navigation">

@@ -426,3 +426,10 @@ progress{width:100%;height:10px;display:block;accent-color:var(--primary)}
 .opening-memory p{color:var(--muted)}
 .opening-memory-word{padding:clamp(24px,5vw,52px) 12px;border:1px solid #cfe0fb;border-radius:18px;background:linear-gradient(145deg,#f5faff,#e8f1ff);color:var(--deep);font-family:'Plus Jakarta Sans Variable',system-ui,sans-serif;font-size:clamp(38px,7vw,66px);font-weight:800;letter-spacing:-.04em;line-height:1.1}
 .opening-memory .button{min-width:155px}
+
+.diagram-puzzle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;background:var(--light);border:1px solid var(--border);border-radius:16px;color:var(--deep)}
+.diagram-puzzle span{display:grid;place-items:center;aspect-ratio:1;min-width:0;background:white;border:1px solid var(--border);border-radius:9px}
+.diagram-puzzle svg,.visual-answer-shape svg{max-width:78%;height:auto}
+.diagram-puzzle .diagram-missing{color:var(--primary);border:2px dashed #93b4f3;background:transparent;font-size:24px;font-weight:700}
+.agreement-options .option{background:#f6f9ff}
+.agreement-options .option:hover{background:var(--light)}

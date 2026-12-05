@@ -1,9 +1,15 @@
 create table if not exists public.practice_attempts (
   user_id uuid not null references auth.users(id) on delete cascade default auth.uid(),
   id uuid not null,
-  version integer not null check (version = 1),
+  version integer not null,
   completed_at timestamptz not null,
-  answers jsonb not null check (jsonb_typeof(answers) = 'array' and jsonb_array_length(answers) = 12),
+  answers jsonb not null,
+  constraint practice_attempts_versioned_answers_check check (
+    case when jsonb_typeof(answers) = 'array'
+      then (version = 1 and jsonb_array_length(answers) = 12)
+        or (version = 2 and jsonb_array_length(answers) = 16)
+      else false end
+  ),
   primary key (user_id, id)
 );
 alter table public.practice_attempts enable row level security;

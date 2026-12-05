@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { PublicPage } from '../../components/site';
 import { ImportAttempt } from '../../components/import-attempt';
 import { supabase } from '../../lib/supabase';
-import { score, validAnswers } from '../../lib/assessment';
+import { isAssessmentVersion, score, validAnswers } from '../../lib/assessment';
 export const metadata = { title: 'Member dashboard', robots: { index: false, follow: false } };
 export default async function Page() {
   const client = await supabase();
@@ -10,9 +10,9 @@ export default async function Page() {
   const { data, error } = await client.from('practice_attempts').select('id, version, completed_at, answers').order('completed_at', { ascending: false }).limit(50);
   return <PublicPage><h1>Member dashboard</h1><div className="stack"><ImportAttempt /><h2>Saved assessment history</h2>
     {error ? <p role="alert">Could not load saved assessments.</p> : !data?.length ? <p>You have no saved assessments in your account.</p> :
-      data.filter(item => item.version === 1 && validAnswers(item.answers)).map(item => <article className="card" key={item.id}>
+      data.filter(item => isAssessmentVersion(item.version) && validAnswers(item.answers, item.version)).map(item => <article className="card" key={item.id}>
         <h3><time dateTime={item.completed_at}>{new Date(item.completed_at).toLocaleDateString('en', { dateStyle: 'long', timeZone: 'UTC' })}</time></h3>
-        {score({ id: item.id, version: 1, completedAt: item.completed_at, answers: item.answers }).map(category =>
+        {score({ id: item.id, version: item.version, completedAt: item.completed_at, answers: item.answers }).map(category =>
           <div className="progress-line" key={category.category}><span>{category.category}</span><span>{category.correct} of {category.total} correct</span></div>)}
       </article>)}
   </div></PublicPage>;

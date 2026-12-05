@@ -8,11 +8,14 @@ import { ArrowDown, ArrowRight, Award, BookOpen, ChartNoAxesColumnIncreasing, Ch
 import { Footer, Header, StartButton } from '../components/site';
 import { ReportPreview } from '../components/report-preview';
 import { MotionEntrance } from '../components/motion-entrance';
+import { latestAssessmentVersion, questionSet } from '../lib/assessment';
+
+const currentQuestions = questionSet(latestAssessmentVersion);
 
 const steps = [
   {
     title: 'Take the assessment',
-    text: 'Work through 12 questions at your own pace, from visual patterns to memory and reasoning.',
+    text: `Work through ${currentQuestions.length} scored questions at your own pace, from visual patterns to memory and reasoning.`,
     illustration: <div className="step-illustration step-illustration-puzzle" aria-hidden="true">
       <div className="step-preview step-puzzle">
         <span className="step-puzzle-circle" /><span className="step-puzzle-square" />
@@ -25,7 +28,7 @@ const steps = [
     text: 'See how many answers you got right and review your performance by ability.',
     illustration: <div className="step-illustration step-illustration-score" aria-hidden="true">
       <div className="step-preview step-score">
-        <div><span>Practice score</span><strong>9<small> / 12</small></strong><span>Correct answers</span></div>
+        <div><span>Practice score</span><strong>12<small> / 16</small></strong><span>Correct answers</span></div>
         <div className="step-score-ring"><span>75%</span></div>
       </div>
     </div>,
@@ -96,15 +99,19 @@ export default function Home() {
         <span className="eyebrow">Illustrative profile</span>
       </div>
       <MotionEntrance className="cards three blueprint-cards" whenInView>
-        {abilities.map(({ icon: Icon, title, score, text }) => <article className="card blueprint-card" key={title}>
+        {abilities.map(({ icon: Icon, title, score, text }) => {
+          const total = currentQuestions.filter(question => question.category === title).length;
+          const correct = Math.min(score, total);
+          return <article className="card blueprint-card" key={title}>
           <div className="blueprint-card-header">
-            <div className="blueprint-gauge" style={{ backgroundImage: `conic-gradient(var(--primary) ${score / 2 * 100}%, #dee9fa 0)` }}>
-              <span><strong>{score}</strong><small>of 2</small></span>
+            <div className="blueprint-gauge" style={{ backgroundImage: `conic-gradient(var(--primary) ${correct / total * 100}%, #dee9fa 0)` }}>
+              <span><strong>{correct}</strong><small>of {total}</small></span>
             </div>
             <div><Icon size={18} aria-hidden="true" /><h3>{title}</h3></div>
           </div>
           <p>{text}</p>
-        </article>)}
+        </article>;
+        })}
       </MotionEntrance>
     </section>
     <div className="wrap section perspective-sections">
@@ -189,12 +196,12 @@ export default function Home() {
     </section>
     <section className="wrap section split-section download-results-section" id="download-results" aria-labelledby="download-results-title">
       <MotionEntrance className="download-certificate-stage" whenInView>
-        <div className="download-certificate-preview" role="img" aria-label="Sample Cogniva completion certificate for a completed 12-question practice assessment">
+        <div className="download-certificate-preview" role="img" aria-label="Sample Cogniva completion certificate for a completed practice assessment">
           <div className="download-certificate-brand">Cogniva<span>.</span></div>
           <span className="download-certificate-icon"><Award size={30} aria-hidden="true" /></span>
           <span className="download-certificate-label">Sample certificate</span>
           <strong>Practice completion</strong>
-          <p>Completed the 12-question<br />Cogniva practice assessment</p>
+          <p>Completed the<br />Cogniva practice assessment</p>
           <span className="download-certificate-date">June 1, 2026</span>
         </div>
       </MotionEntrance>
