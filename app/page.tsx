@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { FAQ } from '../components/faq';
 
 export const metadata = { alternates: { canonical: '/' } };
-import { ArrowDown, ArrowRight, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowRight, Award, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
 import { Footer, Header, StartButton } from '../components/site';
 import { ReportPreview } from '../components/report-preview';
 
@@ -104,11 +104,45 @@ export default function Home() {
         </article>)}
       </div>
     </section>
-    <section className="tint"><div className="wrap section cards three">
-      <article className="card"><h3>Completion certificate</h3><p>Save a personal record of your completed practice assessment from your dashboard.</p><Link className="text-link" href="/dashboard">View your dashboard <ArrowRight size={16} /></Link></article>
-      <article className="card"><h3>Brain training</h3><p>Practice memory, attention, and pattern recognition with short exercises.</p><Link className="text-link" href="/training">Explore exercises <ArrowRight size={16} /></Link></article>
-      <article className="card"><h3>Learning library</h3><p>Learn how reasoning tasks and assessment results are interpreted.</p><Link className="text-link" href="/courses">Browse lessons <ArrowRight size={16} /></Link></article>
-    </div></section>
+    <section className="tint" id="practice-resources" aria-label="Practice resources">
+      <div className="wrap section cards three resource-cards">
+        <article className="card resource-card">
+          <div className="step-illustration step-illustration-score" aria-hidden="true">
+            <div className="step-preview resource-certificate">
+              <Award size={25} />
+              <strong>Practice completion</strong>
+              <span className="resource-line" /><span className="resource-line short" />
+            </div>
+          </div>
+          <h3>Completion certificate</h3>
+          <p>Save a personal record of your completed practice assessment from your dashboard.</p>
+          <Link className="text-link" href="/dashboard">View your dashboard <ArrowRight size={16} /></Link>
+        </article>
+        <article className="card resource-card">
+          <div className="step-illustration step-illustration-puzzle" aria-hidden="true">
+            <div className="step-preview resource-training">
+              <strong>Memory sequence</strong>
+              <div className="resource-memory">{[4, 1, 8, 3].map(number => <span key={number}>{number}</span>)}</div>
+            </div>
+          </div>
+          <h3>Brain training</h3>
+          <p>Practice memory, attention, and pattern recognition with short exercises.</p>
+          <Link className="text-link" href="/training">Explore exercises <ArrowRight size={16} /></Link>
+        </article>
+        <article className="card resource-card">
+          <div className="step-illustration step-illustration-profile" aria-hidden="true">
+            <div className="step-preview resource-library">
+              {['Reading a score', 'Spotting patterns'].map(title => <div className="resource-lesson" key={title}>
+                <span className="tile-icon"><BookOpen size={15} /></span><div><strong>{title}</strong><span className="resource-line" /></div>
+              </div>)}
+            </div>
+          </div>
+          <h3>Learning library</h3>
+          <p>Learn how reasoning tasks and assessment results are interpreted.</p>
+          <Link className="text-link" href="/courses">Browse lessons <ArrowRight size={16} /></Link>
+        </article>
+      </div>
+    </section>
     <section className="wrap section split-section" id="pricing"><div><h2>Start practicing for free.</h2><p>Take the assessment, review your practice report, and save a personal completion record in this browser.</p><Link className="text-link" href="/pricing">See pricing and membership availability <ArrowRight size={16} /></Link></div><article className="card stack"><h3>Guest practice</h3><div className="score">Free</div><p>One practice assessment, a category breakdown, and a printable completion record.</p><StartButton /></article></section>
     <section className="tint"><div className="wrap section reading"><h2>Frequently asked questions</h2><FAQ /></div></section>
     <section className="wrap final-section"><div className="final-cta"><div><h2>Ready to explore your abilities?</h2><p>Try the short practice assessment at your own pace.</p></div><StartButton /></div></section>
