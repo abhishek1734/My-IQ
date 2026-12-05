@@ -2,23 +2,67 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Award, Brain, ChartNoAxesColumnIncreasing, History, LayoutDashboard, Settings } from 'lucide-react';
+import {
+  ArrowUpRight, Award, BookOpen, Brain, CalendarDays, Calculator, Check, Grid2X2,
+  History, Layers3, LayoutDashboard, Minus, Network, ScanLine, Settings,
+} from 'lucide-react';
 import { brand } from '../lib/brand';
 import { attemptKey, historyKey, readResults, score, type Result } from '../lib/assessment';
 import { StartButton } from './site';
 
 const date = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date(value));
 
+const categoryIcons = {
+  'Logical reasoning': Network,
+  'Pattern recognition': Grid2X2,
+  'Spatial reasoning': ScanLine,
+  'Working memory': Layers3,
+  'Verbal reasoning': BookOpen,
+  'Numerical reasoning': Calculator,
+};
+
 function Summary({ result }: { result: Result }) {
   const categories = score(result);
   const total = categories.reduce((sum, item) => sum + item.correct, 0);
-  return <div className="stack">
-    <div className="card" id="overview"><span className="eyebrow"><ChartNoAxesColumnIncreasing size={16} /> Practice performance</span><h2>{total} of {result.answers.length} correct</h2><p>Completed {date(result.completedAt)}</p></div>
-    <div className="card stack" id="profile"><h3>Cognitive profile</h3><p>Each category has two questions. These counts describe this attempt.</p>
-      {categories.map(item => <div key={item.category}><div className="progress-line"><strong>{item.category}</strong><span>{item.correct} of {item.total} correct</span></div><progress aria-label={item.category} max={item.total} value={item.correct} /></div>)}
-    </div>
-    <div className="card" id="method"><h3>How to interpret this result</h3><p>Each correct answer contributes one point. Category totals reflect the items in this set. <Link className="text-link" href="/methodology">Read the methodology</Link></p></div>
-  </div>;
+  const accuracy = Math.round(100 * total / result.answers.length);
+
+  return <>
+    <section className="result-overview" id="overview" aria-labelledby="result-score">
+      <div className="result-overview-copy">
+        <p className="result-label">Practice performance</p>
+        <h2 id="result-score">{total} <span>of {result.answers.length} correct</span></h2>
+        <p className="result-date"><CalendarDays size={17} aria-hidden="true" /> Completed <time dateTime={result.completedAt}>{date(result.completedAt)}</time></p>
+      </div>
+      <div className="result-ring" style={{ backgroundImage: `conic-gradient(var(--secondary) ${100 * total / result.answers.length}%, #304260 0)` }}>
+        <div className="result-ring-inner"><strong>{accuracy}%</strong><span>Accuracy</span></div>
+      </div>
+    </section>
+    <section className="result-profile" id="profile" aria-labelledby="result-profile-title">
+      <h2 id="result-profile-title">Cognitive profile</h2>
+      <p>See how many questions you answered correctly in each ability.</p>
+      <ul className="result-abilities">
+        {categories.map(({ category, correct, total }) => {
+          const Icon = categoryIcons[category];
+          return <li className="result-ability" key={category}>
+            <div className="result-ability-title"><span className="tile-icon"><Icon size={20} aria-hidden="true" /></span><h3>{category}</h3></div>
+            <p className="result-ability-count"><strong>{correct}</strong> of {total} correct</p>
+            <div className="result-segments" aria-hidden="true">
+              {Array.from({ length: total }, (_, index) => (
+                <span key={index} className={index < correct ? 'result-segment is-correct' : 'result-segment'}>
+                  {index < correct ? <Check size={14} /> : <Minus size={14} />}
+                </span>
+              ))}
+            </div>
+          </li>;
+        })}
+      </ul>
+    </section>
+    <section className="result-method" id="method">
+      <span className="tile-icon"><BookOpen size={21} aria-hidden="true" /></span>
+      <div><h2>How to interpret this result</h2><p>Each correct answer earns one point. Accuracy reflects your answers on this practice attempt.</p></div>
+      <Link className="text-link" href="/methodology">Read the methodology <ArrowUpRight size={16} aria-hidden="true" /></Link>
+    </section>
+  </>;
 }
 
 function Certificate({ result }: { result: Result }) {
@@ -34,9 +78,9 @@ export function Results({ dashboard = false }: { dashboard?: boolean }) {
   const nav = [[LayoutDashboard, 'Overview', '#overview'], [Brain, 'Cognitive profile', '#profile'], [History, 'Assessment history', '#history'], [Award, 'Certificates', '#certificate'], [Settings, 'Settings', '/settings']] as const;
 
   if (!results) return <p role="status">Loading results…</p>;
-  return <div className={dashboard ? 'dashboard-grid' : 'stack'}>
+  return <div className={dashboard ? 'dashboard-grid' : undefined}>
     {dashboard && <nav aria-label="Dashboard" className="dashboard-nav">{nav.filter(([, , href]) => result || href === '/settings').map(([Icon, label, href]) => <Link key={href} href={href}><Icon size={17} />{label}</Link>)}<Link href="/training">Brain training</Link><Link href="/courses">Courses</Link><Link href="/help">Help and support</Link></nav>}
-    <div className="stack">
+    <div className="result-layout">
       {result ? <><Summary result={result} />
         <section id="history" className="card stack"><h3>Assessment history</h3><label className="field">Choose an attempt<select value={result.id} onChange={event => setSelected(event.target.value)}>{results.map(item => <option key={item.id} value={item.id}>{date(item.completedAt)} · {new Date(item.completedAt).toLocaleTimeString()}</option>)}</select></label></section>
         <Certificate result={result} />
