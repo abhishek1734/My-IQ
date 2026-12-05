@@ -14,7 +14,14 @@ export function ImportAttempt() {
   return <div className="card stack"><p>Save the latest guest result to your signed-in account so you can access it across devices.</p><button className="button secondary" disabled={pending} onClick={async () => {
     setPending(true);
     try {
-      const response = await fetch('/api/attempts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(readResults()[0]) });
+      const latest = readResults()[0];
+      if (!latest) throw new Error();
+      const { id, version, completedAt, answers } = latest;
+      const response = await fetch('/api/attempts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, version, completedAt, answers }),
+      });
       if (!response.ok) throw new Error();
       setMessage('Attempt saved.');
       router.refresh();

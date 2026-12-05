@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { questions, score, validAnswers } from '../lib/assessment.ts';
+import { assessmentMilestones, questions, score, validAnswers } from '../lib/assessment.ts';
 
 test('a complete attempt reports two answers for each of the six abilities', () => {
   const answers = questions.map(question => question.correct);
@@ -23,4 +23,11 @@ test('submission validation rejects sparse, incomplete, and out-of-range answers
   assert.equal(validAnswers([null, ...answers.slice(1)]), false);
   assert.equal(validAnswers([-1, ...answers.slice(1)]), false);
   assert.equal(validAnswers([questions[0].options.length, ...answers.slice(1)]), false);
+});
+
+test('assessment encouragement scales by length and excludes completion', () => {
+  assert.deepEqual(assessmentMilestones(12), [3, 6, 9]);
+  assert.deepEqual(assessmentMilestones(40), [10, 20, 30]);
+  assert.deepEqual(assessmentMilestones(2), [1]);
+  assert.deepEqual(assessmentMilestones(1), []);
 });

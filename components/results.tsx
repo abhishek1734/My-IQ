@@ -7,7 +7,7 @@ import {
   History, Layers3, LayoutDashboard, Minus, Network, ScanLine, Settings,
 } from 'lucide-react';
 import { brand } from '../lib/brand';
-import { attemptKey, historyKey, readResults, score, type Result } from '../lib/assessment';
+import { ageRanges, educationLevels, attemptKey, historyKey, readResults, score, type Result } from '../lib/assessment';
 import { StartButton } from './site';
 
 const date = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date(value));
@@ -25,6 +25,8 @@ function Summary({ result }: { result: Result }) {
   const categories = score(result);
   const total = categories.reduce((sum, item) => sum + item.correct, 0);
   const accuracy = Math.round(100 * total / result.answers.length);
+  const age = ageRanges.find(item => item === result.background?.age);
+  const education = educationLevels.find(item => item === result.background?.education);
 
   return <>
     <section className="result-overview" id="overview" aria-labelledby="result-score">
@@ -62,6 +64,11 @@ function Summary({ result }: { result: Result }) {
       <div><h2>How to interpret this result</h2><p>Each correct answer earns one point. Accuracy reflects your answers on this practice attempt.</p></div>
       <Link className="text-link" href="/methodology">Read the methodology <ArrowUpRight size={16} aria-hidden="true" /></Link>
     </section>
+    {(age || education) && <details className="card stack">
+      <summary className="text-link">Background answers</summary>
+      {age && <p><strong>Age range:</strong> {age}</p>}
+      {education && <p><strong>Education:</strong> {education}</p>}
+    </details>}
   </>;
 }
 

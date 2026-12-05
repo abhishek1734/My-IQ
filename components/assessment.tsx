@@ -2,10 +2,16 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type Ref } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock3 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock3, Flag, Sparkles, Zap } from 'lucide-react';
 import { Logo } from './site';
 import { MotionEntrance } from './motion-entrance';
-import { attemptKey, historyKey, practice, questions, readResults, validAnswers, type Attempt, type Question, type Result } from '../lib/assessment';
+import { QuestionVisual, Shape } from './assessment-visuals';
+import { ageRanges, educationLevels, assessmentMilestones, attemptKey, historyKey, practice, questions, readResults, validAnswers, type Attempt, type Background, type Question, type Result } from '../lib/assessment';
+
+const milestones = assessmentMilestones(questions.length);
+const delayedMemoryIndex = questions.length - 3;
+const recallStimulus = questions.at(-1)?.stimulus;
+type Notice = { title: string; message: string; action?: 'resume' | 'exit' };
 
 function readAttempt(): Attempt | null {
   try {
@@ -16,7 +22,16 @@ function readAttempt(): Attempt | null {
       !questions.every((question, index) => draft.answers[index] === null ||
         (Number.isInteger(draft.answers[index]) && draft.answers[index] >= 0 && draft.answers[index] < question.options.length))) return null;
     const elapsedMs = Number.isFinite(draft.elapsedMs) && draft.elapsedMs >= 0 ? draft.elapsedMs : 0;
-    return { ...draft, elapsedMs };
+    const backgroundStep = validAnswers(draft.answers) && (draft.backgroundStep === 'age' || draft.backgroundStep === 'education')
+      ? draft.backgroundStep : undefined;
+    const answered = draft.answers.filter((value: number | null) => value !== null).length;
+    const milestone = !backgroundStep && milestones.includes(draft.milestone) && draft.milestone === answered
+      ? draft.milestone : undefined;
+    const background = {
+      age: ageRanges.find(item => item === draft.background?.age),
+      education: educationLevels.find(item => item === draft.background?.education),
+    };
+    return { ...draft, elapsedMs, backgroundStep, milestone, background, memorySeen: draft.memorySeen === true };
   } catch {
     return null;
   }
@@ -35,13 +50,14 @@ export function Options({ question, value, onChange }: { question: Question; val
 
 const memoryDuration = 5;
 
-function MemorySequence({ stimulus, heading, reveal }: {
+function MemorySequence({ stimulus, heading, reveal, delayed = false }: {
   stimulus: string;
   heading: Ref<HTMLHeadingElement>;
   reveal: (value: true) => void;
+  delayed?: boolean;
 }) {
   const [remaining, setRemaining] = useState(memoryDuration);
-  const [untimed, setUntimed] = useState(false);
+  const [untimed, setUntimed] = useState(delayed);
   const items = stimulus.split(' · ');
   const isNumberSequence = items.every(item => /^\d+$/.test(item));
 
@@ -60,6 +76,7 @@ function MemorySequence({ stimulus, heading, reveal }: {
 
   return <div className="memory-question stack">
     <h1 ref={heading} tabIndex={-1}>Memorize this {isNumberSequence ? 'number' : 'word'} sequence</h1>
+    {delayed && <p>You’ll recall it after the next two questions.</p>}
     <div className="memory-panel">
       <ol className="memory-sequence" aria-label={isNumberSequence ? 'Number sequence' : 'Word sequence'}>
         {items.map((item, index) => <li key={index} className={isNumberSequence ? 'number-tile' : undefined}>{item}</li>)}
@@ -69,8 +86,24 @@ function MemorySequence({ stimulus, heading, reveal }: {
     {!untimed && <p className="memory-countdown" role="timer" aria-label="Sequence countdown">Disappears in <strong>{remaining}</strong> {remaining === 1 ? 'second' : 'seconds'}</p>}
     <div className="memory-actions">
       {!untimed && <button className="text-link" type="button" onClick={() => setUntimed(true)}>Keep sequence visible</button>}
-      <button key={untimed ? 'untimed' : 'timed'} autoFocus={untimed} className={untimed ? 'button primary' : 'text-link'} type="button" onClick={() => reveal(true)}>Show question <ArrowRight size={16} /></button>
+      <button key={untimed ? 'untimed' : 'timed'} autoFocus={untimed} className={untimed ? 'button primary' : 'text-link'} type="button" onClick={() => reveal(true)}>{delayed ? "I’ve memorized it" : "Show question"} <ArrowRight size={16} /></button>
     </div>
+  </div>;
+}
+
+function AnswerButtons({ options, onAnswer, selected, visual = false }: {
+  options: readonly string[]; onAnswer: (index: number) => void; selected?: number | null; visual?: boolean;
+}) {
+  return <div className={visual ? 'options visual-options' : 'options'} role="group" aria-label="Choose one answer">
+    {options.map((option, index) => <button type="button" key={option}
+      className={selected === index ? 'option assessment-option selected' : 'option assessment-option'}
+      onClick={() => onAnswer(index)}>
+      <span className="option-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
+      {visual && <span className="visual-answer-shape"><Shape name={option} size={30} /></span>}
+      <span className={visual ? 'sr-only' : undefined}>{option}</span>
+      {selected === index && <span className="sr-only">Previous answer</span>}
+      {!visual && <ArrowRight className="option-arrow" size={17} aria-hidden="true" />}
+    </button>)}
   </div>;
 }
 
@@ -80,7 +113,8 @@ export function Assessment() {
   const [practiceAnswer, setPracticeAnswer] = useState<number | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  const [issue, setIssue] = useState('');
+  const [issue, setIssue] = useState<Notice | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const draftRef = useRef<Attempt | null>(null);
   const pauseClock = useRef<(() => void) | null>(null);
@@ -91,7 +125,19 @@ export function Assessment() {
     const draft = readAttempt();
     draftRef.current = draft;
     setAttempt(draft);
+    if (!draft) {
+      try {
+        if (localStorage.getItem(attemptKey) && localStorage.getItem(attemptKey) !== 'null') {
+          setIssue({ title: 'Saved assessment is incomplete', message: 'This browser couldn’t read the saved attempt. You can start a new assessment.' });
+        }
+      } catch { /* A failed write is shown when starting. */ }
+    }
   }, []);
+
+  useEffect(() => {
+    if (issue && !dialog.current?.open) dialog.current?.showModal();
+    else if (!issue && dialog.current?.open) dialog.current.close();
+  }, [issue]);
 
   useEffect(() => {
     const draft = draftRef.current;
@@ -142,7 +188,8 @@ export function Assessment() {
       pause();
     };
   }, [phase]);
-  const view = phase + (attempt?.index ?? 0) + revealed;
+  const showDelayedMemory = Boolean(recallStimulus && attempt?.index === delayedMemoryIndex && !attempt.memorySeen && !attempt.backgroundStep);
+  const view = [phase, attempt?.index, revealed, attempt?.milestone, attempt?.backgroundStep, showDelayedMemory].join(':');
   useEffect(() => {
     if (previousView.current !== view && phase !== 'intro') heading.current?.focus();
     previousView.current = view;
@@ -157,8 +204,8 @@ export function Assessment() {
     if (phase === 'questions') next = { ...next, elapsedMs: elapsedTime(clock.current) };
     draftRef.current = next;
     setAttempt(next);
-    try { localStorage.setItem(attemptKey, JSON.stringify(next)); setIssue(''); }
-    catch { setIssue('Browser storage is unavailable. Keep this tab open to retain your current answers.'); }
+    try { localStorage.setItem(attemptKey, JSON.stringify(next)); setIssue(null); }
+    catch { setIssue({ title: 'Progress couldn’t be saved', message: 'Browser storage is unavailable. Keep this tab open while you answer to retain your progress.' }); }
   }
 
   function begin() {
@@ -169,20 +216,20 @@ export function Assessment() {
   function move(index: number) {
     if (!attempt) return;
     setRevealed(false);
-    save({ ...attempt, index });
+    save({ ...attempt, index, milestone: undefined, backgroundStep: undefined });
   }
 
   function finish(attempt: Attempt, answers: number[]) {
-    const result: Result = { id: attempt.id, version: 1, completedAt: new Date().toISOString(), answers };
+    const result: Result = { id: attempt.id, version: 1, completedAt: new Date().toISOString(), answers, background: attempt.background };
     try {
       const previous = readResults().filter(item => item.id !== result.id);
       localStorage.setItem(historyKey, JSON.stringify([result, ...previous]));
       localStorage.removeItem(attemptKey);
       draftRef.current = null;
-      setIssue('');
+      setIssue(null);
       setPhase('complete');
     } catch {
-      setIssue('Your browser could not save the result. Free up browser storage, then tap your answer again.');
+      setIssue({ title: 'Result couldn’t be saved', message: 'Your answers are still in this tab. Free up browser storage and try again.' });
     }
   }
 
@@ -191,15 +238,39 @@ export function Assessment() {
     if (!current || current.index !== attempt?.index) return;
 
     const answers = current.answers.map((answer, index) => index === current.index ? value : answer);
-    if (current.index === questions.length - 1 && validAnswers(answers)) {
-      save({ ...current, answers });
-      finish(current, answers);
+    const count = answers.filter(answer => answer !== null).length;
+    if (validAnswers(answers)) {
+      save({ ...current, answers, milestone: undefined, backgroundStep: 'age' });
       return;
     }
 
-    const nextIndex = current.index < questions.length - 1 ? current.index + 1 : answers.indexOf(null);
+    if (current.index === questions.length - 1) {
+      save({ ...current, answers });
+      setIssue({ title: 'Assessment incomplete', message: 'Some answers are missing. Pick up at the first unanswered question to keep your progress.', action: 'resume' });
+      return;
+    }
+
+    const milestone = count > answered && milestones.includes(count) ? count : undefined;
     setRevealed(false);
-    save({ ...current, answers, index: nextIndex });
+    save({ ...current, answers, index: current.index + 1, milestone });
+  }
+
+  function answerBackground(value?: Background['age'] | Background['education']) {
+    const current = draftRef.current;
+    if (!current || !validAnswers(current.answers)) {
+      setIssue({ title: 'Assessment incomplete', message: 'Answer the remaining questions before opening your report.', action: 'resume' });
+      return;
+    }
+    if (current.backgroundStep !== attempt?.backgroundStep) return;
+    if (current.backgroundStep === 'age') {
+      const age = ageRanges.find(item => item === value);
+      save({ ...current, backgroundStep: 'education', background: { ...current.background, age } });
+      return;
+    }
+    const education = educationLevels.find(item => item === value);
+    const next = { ...current, background: { ...current.background, education } };
+    save(next);
+    finish(next, current.answers);
   }
 
 
@@ -215,11 +286,18 @@ export function Assessment() {
           <Clock3 size={15} aria-hidden="true" />{minutes}:{seconds}
         </span>
       </div>}
-      <Link href="/" className="assessment-exit" onNavigate={() => pauseClock.current?.()}><span>Exit</span><span className="sr-only"> assessment</span></Link>
+      {phase === 'questions'
+        ? <button className="assessment-exit" aria-label="Exit assessment" onClick={() => setIssue({ title: 'Leave the assessment?', message: 'You can resume from your saved progress in this browser.', action: 'exit' })}>Exit</button>
+        : <Link href="/" className="assessment-exit" aria-label="Exit assessment">Exit</Link>}
     </div>
-    </div></header>
+    </div>
+    {phase === 'questions' && <div className="assessment-progress-track nav-progress" role="progressbar" aria-label="Questions answered"
+      aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered}>
+      <span style={{ width: 100 * answered / questions.length + '%' }} />
+    </div>}
+    </header>
     <main id="main" className="assessment-page">
-    {phase === 'intro' && <div className="card stack"><span className="eyebrow"><Clock3 size={15} /> About 5 minutes · {questions.length} questions</span><h1>Explore your cognitive abilities</h1><p>This practice assessment covers six abilities and has no time limit. Tap an answer to move on. You can go back to change an answer before the last question submits your attempt.</p><p>Memory sequences disappear after {memoryDuration} seconds unless you choose to keep them visible. This browser saves your progress and elapsed time.</p><div className="actions">
+    {phase === 'intro' && <div className="card stack"><span className="eyebrow"><Clock3 size={15} /> About 5 minutes · {questions.length} questions</span><h1>Explore your cognitive abilities</h1><p>This practice assessment covers six abilities and has no time limit. Tap an answer to move on. You can go back to change an answer before you finish. Two optional background questions follow the scored questions.</p><p>Memory sequences disappear after {memoryDuration} seconds unless you choose to keep them visible. This browser saves your progress and elapsed time.</p><div className="actions">
       {attempt && <button className="button primary" onClick={() => setPhase('questions')}>Resume assessment <ArrowRight size={16} /></button>}
       <button className={'button ' + (attempt ? 'secondary' : 'primary')} onClick={() => setPhase('practice')}>{attempt ? 'Start a new attempt' : 'Try a practice question'} <ArrowRight size={16} /></button>
     </div></div>}
@@ -228,37 +306,63 @@ export function Assessment() {
       <div className="actions"><button className="button secondary" disabled={practiceAnswer === null} onClick={() => setShowFeedback(true)}>Check answer</button><button className="button primary" onClick={begin}>{attempt ? 'Replace saved attempt' : 'Begin assessment'} <ArrowRight size={16} /></button></div>
     </div>}
     {phase === 'questions' && attempt && question && <div className="card assessment-card stack">
-      <div className="assessment-progress">
-        <strong>Question {attempt.index + 1} of {questions.length}</strong>
-        <div className="assessment-progress-track" role="progressbar" aria-label="Questions answered"
-          aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered}>
-          <span style={{ width: 100 * answered / questions.length + '%' }} />
-        </div>
-      </div>
       <MotionEntrance key={view} className="stack" quick>
-      <span className="eyebrow">{question.category}</span>
-      {question.stimulus && !revealed ? <MemorySequence stimulus={question.stimulus} heading={heading} reveal={setRevealed} /> : <>
-        <h1 ref={heading} tabIndex={-1}>{question.prompt}</h1>
-        {question.pattern && <div className="shape-pattern" role="img" aria-label={question.pattern.join(', ') + ', missing shape'}>{question.pattern.map((shape, index) => <svg key={index} width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">{shape === 'Circle' ? <circle cx="14" cy="14" r="10" /> : shape === 'Square' ? <rect x="4" y="4" width="20" height="20" rx="2" /> : <path d="M14 3L26 24H2Z" />}</svg>)}<b aria-hidden="true">?</b></div>}
-        <div className="options" role="group" aria-label="Choose one answer">
-          {question.options.map((option, index) => <button type="button" key={option}
-            className={attempt.answers[attempt.index] === index ? 'option assessment-option selected' : 'option assessment-option'}
-            onClick={() => answerQuestion(index)}>
-            <span className="option-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
-            <span>{option}</span>
-            {attempt.answers[attempt.index] === index && <span className="sr-only">Previous answer</span>}
-            <ArrowRight className="option-arrow" size={17} aria-hidden="true" />
-          </button>)}
+      {attempt.milestone ? <section className="assessment-milestone stack">
+        <span className="eyebrow">{answered} of {questions.length} answered</span>
+        <h1 ref={heading} tabIndex={-1}>{answered >= milestones.at(-1)! ? 'You’re nearly there' : answered >= questions.length / 2 ? 'You’ve reached the halfway point' : 'You’re off to a strong start'}</h1>
+        <div className="milestone-meter" aria-hidden="true" style={{ backgroundImage: `conic-gradient(var(--primary) ${100 * answered / questions.length}%, #dce8fb 0)` }}>
+          <div>{answered >= milestones.at(-1)! ? <Flag size={26} /> : answered >= questions.length / 2 ? <Sparkles size={26} /> : <Zap size={26} />}
+            <strong>{Math.round(100 * answered / questions.length)}%</strong>
+          </div>
+        </div>
+        <p>{questions.length - answered} questions to go. Take them at your own pace.</p>
+        <button className="button primary" onClick={() => save({ ...attempt, milestone: undefined })}>Continue assessment <ArrowRight size={16} /></button>
+      </section> : attempt.backgroundStep ? <section className="assessment-background stack">
+        <span className="eyebrow">Optional background · {attempt.backgroundStep === 'age' ? '1' : '2'} of 2</span>
+        <h1 ref={heading} tabIndex={-1}>{attempt.backgroundStep === 'age' ? 'What is your age range?' : 'What is your highest level of education?'}</h1>
+        <p>Your choice stays in this browser and doesn’t affect your score.</p>
+        <AnswerButtons options={attempt.backgroundStep === 'age' ? ageRanges : educationLevels}
+          onAnswer={index => answerBackground(attempt.backgroundStep === 'age' ? ageRanges[index] : educationLevels[index])} />
+        <button className="text-link" onClick={() => answerBackground()}>Skip question <ArrowRight size={16} /></button>
+      </section> : <>
+        <div className="assessment-question-meta"><strong>{showDelayedMemory ? 'Memory preview' : `Question ${attempt.index + 1} of ${questions.length}`}</strong><span className="eyebrow">{showDelayedMemory ? 'Working memory' : question.category}</span></div>
+        {showDelayedMemory && recallStimulus ? <MemorySequence stimulus={recallStimulus} heading={heading} delayed
+          reveal={() => save({ ...attempt, memorySeen: true })} /> :
+          question.stimulus && !revealed && !(attempt.index === questions.length - 1 && attempt.memorySeen)
+          ? <MemorySequence stimulus={question.stimulus} heading={heading} reveal={setRevealed} /> : <>
+          <h1 ref={heading} tabIndex={-1}>{question.prompt}</h1>
+          <div className={question.pattern || question.visual ? 'visual-question' : undefined}>
+            <QuestionVisual question={question} />
+            <AnswerButtons options={question.options} onAnswer={answerQuestion} selected={attempt.answers[attempt.index]} visual={Boolean(question.pattern)} />
+          </div>
+        </>}
+        <div className="assessment-navigation">
+          <button className="button secondary" disabled={!attempt.index} onClick={() => move(attempt.index - 1)}>
+            <ArrowLeft size={16} /> Back
+          </button>
         </div>
       </>}
-      <div className="assessment-navigation">
-        <button className="button secondary" disabled={!attempt.index} onClick={() => move(attempt.index - 1)}>
-          <ArrowLeft size={16} /> Back
-        </button>
-      </div>
       </MotionEntrance>
     </div>}
     {phase === 'complete' && <div className="card stack"><span className="tile-icon"><CheckCircle2 size={24} /></span><h1 ref={heading} tabIndex={-1}>Assessment complete</h1><p>Your answers are saved. Explore your practice performance and category breakdown.</p><Link className="button primary" href="/report">View your results <ArrowRight size={16} /></Link></div>}
-    {issue && <p role="alert" className="error">{issue}</p>}
+    <dialog ref={dialog} className="assessment-dialog" aria-labelledby="assessment-notice-title"
+      aria-describedby="assessment-notice-message" onCancel={event => { event.preventDefault(); setIssue(null); }}>
+      {issue && <>
+        <span className="tile-icon"><CircleAlert size={22} aria-hidden="true" /></span>
+        <h2 id="assessment-notice-title">{issue.title}</h2>
+        <p id="assessment-notice-message">{issue.message}</p>
+        <div className="actions">
+          {issue.action === 'resume' && <button className="button primary" onClick={() => {
+            const index = draftRef.current?.answers.indexOf(null) ?? -1;
+            if (index >= 0) move(index);
+            setIssue(null);
+          }}>Resume questions</button>}
+          <button className={issue.action ? 'button secondary' : 'button primary'} onClick={() => setIssue(null)}>
+            {issue.action === 'exit' ? 'Keep going' : 'Dismiss'}
+          </button>
+          {issue.action === 'exit' && <Link href="/" className="button primary" onNavigate={() => pauseClock.current?.()}>Exit assessment</Link>}
+        </div>
+      </>}
+    </dialog>
     </main></div>;
 }
