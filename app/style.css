@@ -420,3 +420,8 @@ progress{width:100%;height:10px;display:block;accent-color:var(--primary)}
 .scroll-header:not([data-scroll-state="top"])::after{opacity:1}
 .scroll-header[data-scroll-state="hidden"]:not(:has(:focus-visible,dialog[open])){transform:translateY(-100%);opacity:0;pointer-events:none}
 .home-main,.home-main section[id]{scroll-margin-top:90px}
+
+.opening-memory{text-align:center;max-width:540px;margin-inline:auto;padding-block:clamp(8px,3vw,28px)}
+.opening-memory p{color:var(--muted)}
+.opening-memory-word{padding:clamp(24px,5vw,52px) 12px;border:1px solid #cfe0fb;border-radius:18px;background:linear-gradient(145deg,#f5faff,#e8f1ff);color:var(--deep);font-family:'Plus Jakarta Sans Variable',system-ui,sans-serif;font-size:clamp(38px,7vw,66px);font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.opening-memory .button{min-width:155px}

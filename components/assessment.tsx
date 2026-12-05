@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock3, Flag, Sparkle
 import { Logo } from './site';
 import { MotionEntrance } from './motion-entrance';
 import { QuestionVisual, Shape } from './assessment-visuals';
-import { ageRanges, educationLevels, assessmentMilestones, attemptKey, historyKey, questions, readResults, validAnswers, type Attempt, type Background, type Result } from '../lib/assessment';
+import { ageRanges, educationLevels, assessmentMilestones, attemptKey, historyKey, openingWord, questionForAttempt, questions, readResults, validAnswers, type Attempt, type Background, type Result } from '../lib/assessment';
 
 const milestones = assessmentMilestones(questions.length);
 const delayedMemoryIndex = questions.length - 3;
@@ -31,7 +31,7 @@ function readAttempt(): Attempt | null {
       age: ageRanges.find(item => item === draft.background?.age),
       education: educationLevels.find(item => item === draft.background?.education),
     };
-    return { ...draft, elapsedMs, backgroundStep, milestone, background, memorySeen: draft.memorySeen === true };
+    return { ...draft, elapsedMs, backgroundStep, milestone, background, memorySeen: draft.memorySeen === true, openingWordSeen: draft.openingWordSeen === true };
   } catch {
     return null;
   }
@@ -204,15 +204,16 @@ export function Assessment() {
       pause();
     };
   }, [phase, attempt?.id]);
+  const answered = attempt?.answers.filter(answer => answer !== null).length ?? 0;
+  const showOpeningWord = attempt?.index === 0 && !attempt.openingWordSeen && answered === 0;
   const showDelayedMemory = Boolean(recallStimulus && attempt?.index === delayedMemoryIndex && !attempt.memorySeen && !attempt.backgroundStep);
-  const view = [phase, attempt?.id, attempt?.index, revealed, attempt?.milestone, attempt?.backgroundStep, showDelayedMemory].join(':');
+  const view = [phase, attempt?.id, attempt?.index, revealed, attempt?.milestone, attempt?.backgroundStep, showOpeningWord, showDelayedMemory].join(':');
   useEffect(() => {
     if (previousView.current !== view && phase !== 'loading') heading.current?.focus();
     previousView.current = view;
   }, [view, phase]);
 
-  const question = attempt ? questions[attempt.index] : null;
-  const answered = attempt?.answers.filter(answer => answer !== null).length ?? 0;
+  const question = attempt ? questionForAttempt(attempt) : null;
   const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
   const seconds = String(elapsedSeconds % 60).padStart(2, '0');
 
@@ -310,7 +311,15 @@ export function Assessment() {
     {phase === 'loading' && <p role="status">Loading assessment…</p>}
     {phase === 'questions' && attempt && question && <div className="card assessment-card stack">
       <MotionEntrance key={view} className="stack" quick>
-      {attempt.milestone ? <section className="assessment-milestone stack">
+      {showOpeningWord ? <section className="opening-memory stack">
+        <span className="eyebrow">Working memory</span>
+        <h1 ref={heading} tabIndex={-1}>Keep this word in mind</h1>
+        <p>We’ll ask you to recognize it after a few other questions.</p>
+        <div className="opening-memory-word">{openingWord}</div>
+        <button className="button primary" onClick={() => save({ ...attempt, openingWordSeen: true })}>
+          I’m ready <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      </section> : attempt.milestone ? <section className="assessment-milestone stack">
         <span className="eyebrow">{answered} of {questions.length} answered</span>
         <h1 ref={heading} tabIndex={-1}>{answered >= milestones.at(-1)! ? 'You’re nearly there' : answered >= questions.length / 2 ? 'You’ve reached the halfway point' : 'You’re off to a strong start'}</h1>
         <div className="milestone-meter" aria-hidden="true" style={{ backgroundImage: `conic-gradient(var(--primary) ${100 * answered / questions.length}%, #dce8fb 0)` }}>

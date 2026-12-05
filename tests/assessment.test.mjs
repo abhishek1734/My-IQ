@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assessmentMilestones, questions, score, validAnswers } from '../lib/assessment.ts';
+import { assessmentMilestones, openingWord, questionForAttempt, questions, score, validAnswers } from '../lib/assessment.ts';
 
 test('a complete attempt reports two answers for each of the six abilities', () => {
   const answers = questions.map(question => question.correct);
@@ -30,4 +30,14 @@ test('assessment encouragement scales by length and excludes completion', () => 
   assert.deepEqual(assessmentMilestones(40), [10, 20, 30]);
   assert.deepEqual(assessmentMilestones(2), [1]);
   assert.deepEqual(assessmentMilestones(1), []);
+});
+
+test('opening-word recall preserves the scoring index and supports earlier drafts', () => {
+  const original = questionForAttempt({ index: 5 });
+  const recall = questionForAttempt({ index: 5, openingWordSeen: true });
+  assert.equal(original, questions[5]);
+  assert.equal(recall.category, original.category);
+  assert.equal(recall.correct, original.correct);
+  assert.equal(recall.options[recall.correct], openingWord);
+  assert.equal(recall.stimulus, undefined);
 });

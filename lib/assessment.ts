@@ -34,9 +34,21 @@ export const educationLevels = ['Some secondary school', 'Secondary school diplo
 export type Background = { age?: typeof ageRanges[number]; education?: typeof educationLevels[number] };
 export type Attempt = {
   id: string; index: number; elapsedMs: number; answers: Array<number | null>;
-  milestone?: number; memorySeen?: boolean; backgroundStep?: 'age' | 'education'; background?: Background;
+  milestone?: number; memorySeen?: boolean; openingWordSeen?: boolean; backgroundStep?: 'age' | 'education'; background?: Background;
 };
 export type Result = { id: string; version: 1; completedAt: string; answers: number[]; background?: Background };
+
+export const openingWord = 'Lantern';
+
+export function questionForAttempt(attempt: Pick<Attempt, 'index' | 'openingWordSeen'>): Question {
+  const question = questions[attempt.index];
+  if (attempt.index !== 5 || !attempt.openingWordSeen) return question;
+
+  const options = ['Compass', 'Harbor', 'Meadow'];
+  // Reuse the existing correct-answer index so saved scores and reports remain compatible.
+  options.splice(question.correct, 0, openingWord);
+  return { ...question, stimulus: undefined, prompt: 'Which word did you see at the start of the test?', options };
+}
 
 export function assessmentMilestones(total: number) {
   return [...new Set([0.25, 0.5, 0.75].map(fraction => Math.ceil(total * fraction)))].filter(point => point < total);
