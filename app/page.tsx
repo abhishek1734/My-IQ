@@ -60,7 +60,7 @@ export default function Home() {
     <section className="hero"><div className="wrap hero-grid">
       <div className="hero-copy">
         <h1>Discover how<br className="desktop-break" /> your <em>mind works.</em></h1>
-        <p>Explore your cognitive abilities, understand your strengths, and gain personal insights through a short online assessment.</p>
+        <p>Take a short online cognitive assessment and get a personal report showing how you performed across six abilities, including reasoning and memory.</p>
         <div className="hero-desktop-start"><StartButton /></div>
         <div className="hero-mobile-start" role="group" aria-labelledby="gender-start-label">
           <p id="gender-start-label">Select your gender to start</p>

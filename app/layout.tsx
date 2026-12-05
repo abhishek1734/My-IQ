@@ -5,10 +5,10 @@ import './style.css';
 import { brand } from '../lib/brand';
 
 export const metadata: Metadata = {
-  title: { default: 'Cogniva | Discover how your mind works', template: '%s | Cogniva' },
+  title: { default: 'Cogniva | Online Cognitive Assessment', template: '%s | Cogniva' },
   description: brand.description,
   ...(brand.siteUrl ? { metadataBase: new URL(brand.siteUrl) } : {}),
-  openGraph: { title: brand.name, description: brand.description, type: 'website' },
+  openGraph: { title: 'Cogniva | Online Cognitive Assessment', description: brand.description, type: 'website' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
