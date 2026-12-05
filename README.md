@@ -34,3 +34,11 @@ Confirm the public brand, hostname, support contact, and legal policies before d
 The Pages workflow publishes the static guest edition from `main`. In the repository's Pages settings, choose **GitHub Actions** as the source. Then run **Deploy Cogniva to GitHub Pages**. The export includes assessments, local results, completion records, exercises, and lessons. Supabase accounts and Stripe checkout use the Next.js server build.
 
 Run `npm run build:pages` locally to generate the project-site export in `out/`.
+
+## Google Search Console
+
+Cogniva's canonical home is `https://mycogniva.vercel.app/`. The sitemap lists indexable marketing pages, while assessment, account, and personal report pages carry noindex metadata.
+
+1. Add `https://mycogniva.vercel.app/` as a URL-prefix property in Google Search Console.
+2. Select **HTML tag** verification. Set `GOOGLE_SITE_VERIFICATION` in Vercel's Production environment to the tag's `content` value, then redeploy and select **Verify**.
+3. In **Sitemaps**, submit `https://mycogniva.vercel.app/sitemap.xml`. Use **URL inspection** to request indexing for the homepage and check Google's crawl status.

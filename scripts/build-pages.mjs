@@ -21,7 +21,7 @@ try {
   for (const path of [
     'package.json', 'tsconfig.json', 'postcss.config.mjs',
     'app/layout.tsx', 'app/icon.png', 'app/template.tsx', 'app/page.tsx', 'app/style.css', 'app/robots.ts', 'app/sitemap.ts',
-    'lib/assessment.ts', 'lib/brand.ts',
+    'lib/assessment.ts', 'lib/brand.ts', 'lib/seo.ts',
     ...pages.map(page => 'app/' + page),
     ...publicComponents.map(component => 'components/' + component + '.tsx'),
   ]) {
@@ -40,7 +40,8 @@ try {
     write('app/' + route + '/page.tsx', `
 import Link from 'next/link';
 import { PublicPage, StartButton } from '../../components/site';
-export const metadata = { title: ${JSON.stringify(title)} };
+import { pageMetadata } from '../../lib/seo';
+export const metadata = pageMetadata(${JSON.stringify('/' + route)}, ${JSON.stringify(title)});
 export default function Page() {
   return <PublicPage><h1>{${JSON.stringify(title)}}</h1><div className="card stack reading">
     <p>{${JSON.stringify(description)}}</p><StartButton />

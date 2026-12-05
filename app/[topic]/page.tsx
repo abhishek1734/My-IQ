@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { PublicPage, StartButton } from '../../components/site';
 import { Training } from '../../components/training';
 import { FAQ } from '../../components/faq';
+import { pageMetadata } from '../../lib/seo';
 
 const content = {
   'how-it-works': { title: 'How it works', text: ['Start with a word to remember, then work through 16 scored questions at your own pace. Memory sequences are shown briefly, with an option to keep them visible. Your browser saves guest progress on this device.', 'After submitting, review your total correct answers and your results across six abilities.'] },
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ topic: st
   const { topic } = await params;
   if (!Object.hasOwn(content, topic)) return {};
   const item = content[topic as Topic];
-  return { title: item.title, description: item.text[0], alternates: { canonical: '/' + topic } };
+  return pageMetadata('/' + topic, item.title);
 }
 
 export default async function Page({ params }: { params: Promise<{ topic: string }> }) {

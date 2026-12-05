@@ -3,12 +3,14 @@ import Image from 'next/image';
 import johnsonPortrait from '../public/katherine-johnson.webp';
 import { FAQ } from '../components/faq';
 
-export const metadata = { alternates: { canonical: '/' } };
 import { ArrowDown, ArrowRight, Award, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Download, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
 import { Footer, Header, StartButton } from '../components/site';
 import { ReportPreview } from '../components/report-preview';
 import { MotionEntrance } from '../components/motion-entrance';
 import { latestAssessmentVersion, questionSet } from '../lib/assessment';
+import { pageMetadata, websiteSchema } from '../lib/seo';
+
+export const metadata = pageMetadata('/');
 
 const currentQuestions = questionSet(latestAssessmentVersion);
 
@@ -56,7 +58,9 @@ const abilities = [
 ];
 
 export default function Home() {
-  return <><Header sticky /><main id="main" className="home-main">
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c') }} />
+    <Header sticky /><main id="main" className="home-main">
     <section className="hero"><div className="wrap hero-grid">
       <div className="hero-copy">
         <h1>Discover how<br className="desktop-break" /> your <em>mind works.</em></h1>

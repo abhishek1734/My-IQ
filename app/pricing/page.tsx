@@ -1,10 +1,11 @@
+import { pageMetadata } from '../../lib/seo';
 import Link from 'next/link';
 import { PublicPage, StartButton } from '../../components/site';
 import { testPlan } from '../../lib/billing';
 import { checkout, manageMembership } from './actions';
 import { supabase } from '../../lib/supabase';
 
-export const metadata = { title: 'Pricing' };
+export const metadata = pageMetadata('/pricing');
 export const dynamic = 'force-dynamic';
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
