@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowUpRight, Award, BookOpen, Brain, CalendarDays, Calculator, Check, Grid2X2,
+  ArrowUpRight, Award, BookOpen, Brain, CalendarDays, Calculator, Check, Download, Grid2X2,
   History, Layers3, LayoutDashboard, Minus, Network, ScanLine, Settings,
 } from 'lucide-react';
 import { brand } from '../lib/brand';
@@ -20,6 +20,12 @@ const categoryIcons = {
   'Verbal reasoning': BookOpen,
   'Numerical reasoning': Calculator,
 };
+
+function printResultDocument(kind: 'report' | 'certificate') {
+  document.body.dataset.resultPrint = kind;
+  window.addEventListener('afterprint', () => { delete document.body.dataset.resultPrint; }, { once: true });
+  window.print();
+}
 
 function Summary({ result }: { result: Result }) {
   const categories = score(result);
@@ -38,6 +44,18 @@ function Summary({ result }: { result: Result }) {
       <div className="result-ring" style={{ backgroundImage: `conic-gradient(var(--secondary) ${100 * total / result.answers.length}%, #304260 0)` }}>
         <div className="result-ring-inner"><strong>{accuracy}%</strong><span>Accuracy</span></div>
       </div>
+    </section>
+    <div className="result-download-actions">
+      <button className="button secondary" onClick={() => printResultDocument('report')}><Download size={18} aria-hidden="true" /> Print or save report as PDF</button>
+    </div>
+    <section className="result-print" aria-label="Printable practice report">
+      <h1>{brand.name} practice report</h1>
+      <p>Completed <time dateTime={result.completedAt}>{date(result.completedAt)}</time></p>
+      <h2>{total} of {result.answers.length} correct · {accuracy}% accuracy</h2>
+      <table><caption>Cognitive profile</caption><thead><tr><th scope="col">Ability</th><th scope="col">Correct answers</th></tr></thead>
+        <tbody>{categories.map(({ category, correct, total }) => <tr key={category}><th scope="row">{category}</th><td>{correct} of {total}</td></tr>)}</tbody>
+      </table>
+      <p>Each correct answer earns one point. These results describe your practice attempt.</p>
     </section>
     <section className="result-profile" id="profile" aria-labelledby="result-profile-title">
       <h2 id="result-profile-title">Cognitive profile</h2>
@@ -73,7 +91,7 @@ function Summary({ result }: { result: Result }) {
 }
 
 function Certificate({ result }: { result: Result }) {
-  return <section id="certificate" className="card certificate stack"><Award size={36} /><h2>Practice completion</h2><p>{brand.name} records completion of the 12-question practice assessment on {date(result.completedAt)}.</p><small>Personal completion record · No public verification</small><div><button className="button secondary" onClick={() => window.print()}>Print or save PDF</button></div></section>;
+  return <section id="certificate" className="card certificate stack"><Award size={36} /><h2>Practice completion</h2><p>{brand.name} records completion of the 12-question practice assessment on {date(result.completedAt)}.</p><small>Personal completion record · No public verification</small><div><button className="button secondary" onClick={() => printResultDocument('certificate')}>Print or save certificate as PDF</button></div></section>;
 }
 
 export function Results({ dashboard = false }: { dashboard?: boolean }) {

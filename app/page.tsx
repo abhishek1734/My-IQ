@@ -4,7 +4,7 @@ import johnsonPortrait from '../public/katherine-johnson.webp';
 import { FAQ } from '../components/faq';
 
 export const metadata = { alternates: { canonical: '/' } };
-import { ArrowDown, ArrowRight, Award, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowRight, Award, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Download, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
 import { Footer, Header, StartButton } from '../components/site';
 import { ReportPreview } from '../components/report-preview';
 
@@ -184,6 +184,27 @@ export default function Home() {
           <p>Learn how reasoning tasks and assessment results are interpreted.</p>
           <Link className="text-link" href="/courses">Browse lessons <ArrowRight size={16} /></Link>
         </article>
+      </div>
+    </section>
+    <section className="wrap section split-section download-results-section" id="download-results" aria-labelledby="download-results-title">
+      <div className="download-certificate-stage">
+        <div className="download-certificate-preview" role="img" aria-label="Sample Cogniva completion certificate for a completed 12-question practice assessment">
+          <div className="download-certificate-brand">Cogniva<span>.</span></div>
+          <span className="download-certificate-icon"><Award size={30} aria-hidden="true" /></span>
+          <span className="download-certificate-label">Sample certificate</span>
+          <strong>Practice completion</strong>
+          <p>Completed the 12-question<br />Cogniva practice assessment</p>
+          <span className="download-certificate-date">June 1, 2026</span>
+        </div>
+      </div>
+      <div className="download-results-copy">
+        <h2 id="download-results-title">Take your results with you</h2>
+        <p>Finish the assessment to see your practice score and save a copy for later.</p>
+        <ul className="stand-checklist">
+          <li><Check size={19} aria-hidden="true" />Save your score and six-ability breakdown as a PDF.</li>
+          <li><Check size={19} aria-hidden="true" />Keep a separate completion certificate for your records.</li>
+        </ul>
+        <Link className="button primary" href="/assessment"><Download size={18} aria-hidden="true" /> Start the test to get your report</Link>
       </div>
     </section>
     <section className="wrap section split-section" id="pricing"><div><h2>Start practicing for free.</h2><p>Take the assessment, review your practice report, and save a personal completion record in this browser.</p><Link className="text-link" href="/pricing">See pricing and membership availability <ArrowRight size={16} /></Link></div><article className="card stack"><h3>Guest practice</h3><div className="score">Free</div><p>One practice assessment, a category breakdown, and a printable completion record.</p><StartButton /></article></section>
