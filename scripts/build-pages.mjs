@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,7 +19,7 @@ function write(path, content) {
 
 try {
   for (const path of [
-    'package.json', 'tsconfig.json', 'postcss.config.mjs', 'public',
+    'package.json', 'tsconfig.json', 'postcss.config.mjs',
     'app/layout.tsx', 'app/page.tsx', 'app/style.css', 'app/robots.ts', 'app/sitemap.ts',
     'lib/assessment.ts', 'lib/brand.ts',
     ...pages.map(page => 'app/' + page),
@@ -27,6 +27,8 @@ try {
   ]) {
     cpSync(join(root, path), join(stage, path), { recursive: true });
   }
+
+  if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), join(stage, 'public'), { recursive: true });
 
   write('next.config.mjs', 'export default ' + JSON.stringify({ output: 'export', basePath, trailingSlash: true }));
   const unavailable = {

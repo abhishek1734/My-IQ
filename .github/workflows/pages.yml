@@ -43,3 +43,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published website
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          test -n "$SITE_URL"
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --location --max-time 10 "${SITE_URL%/}/" -o /tmp/cogniva-home.html &&
+               curl --fail --silent --show-error --location --max-time 10 "${SITE_URL%/}/assessment/" -o /tmp/cogniva-assessment.html &&
+               grep -Fq 'Discover how' /tmp/cogniva-home.html &&
+               grep -Fq 'Explore your cognitive abilities' /tmp/cogniva-assessment.html; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
