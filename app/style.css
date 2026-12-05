@@ -145,7 +145,32 @@ html:has(.mobile-nav-dialog[open]){overflow:hidden}
 }
 @media(max-width:359px){.report-head .sample{white-space:normal;text-align:center;max-width:67px}.report-head strong{font-size:13px}.report-icon{width:30px;height:30px}.hero-grid{padding-block:36px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-.assessment-page{width:calc(100% - 40px);max-width:800px;margin:48px auto 72px}
+.assessment-layout{display:grid;grid-template-rows:auto 1fr;min-height:100vh;min-height:100svh;background:var(--bg)}
+.assessment-page{width:calc(100% - 40px);max-width:800px;margin:0 auto;display:grid;align-content:center;padding-block:28px}
+.assessment-card{padding:clamp(16px,4vw,36px);box-shadow:0 10px 28px rgba(15,23,42,.05)}
+.assessment-progress{display:grid;gap:10px;font-size:14px;color:var(--heading)}
+.assessment-progress-track{height:8px;background:#e3edfc;border-radius:999px;overflow:hidden}
+.assessment-progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--primary),#3b82f6);transition:width .25s ease}
+.assessment-option{width:100%;text-align:left;background:white;color:var(--heading);padding:10px 14px;font-weight:550}
+.assessment-option:active{background:#dbeafe}
+.option-letter{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--muted);font-size:13px;font-weight:700}
+.assessment-option:hover .option-letter,.assessment-option.selected .option-letter{background:white;color:var(--primary);border-color:#bfdbfe}
+.option-arrow{margin-left:auto;flex:none;color:var(--muted)}
+.assessment-option:hover .option-arrow,.assessment-option:focus-visible .option-arrow{color:var(--primary)}
+.assessment-navigation .button{min-height:44px}
+.memory-question{text-align:center}
+.memory-question h1{font-size:clamp(22px,4vw,34px)}
+.memory-panel{width:100%;max-width:430px;margin-inline:auto;padding:clamp(10px,3vw,20px);border:1px solid var(--border);border-radius:18px;background:var(--light)}
+.memory-sequence{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.5vw,12px);list-style:none;margin:0;padding:0}
+.memory-sequence li{display:grid;place-content:center;min-height:clamp(52px,10vw,76px);padding:4px;border:1px solid var(--border);border-radius:12px;background:white;color:var(--heading);font-size:clamp(12px,2vw,18px);font-weight:700;overflow-wrap:anywhere}
+.memory-sequence .number-tile{font-size:clamp(24px,5vw,34px);font-variant-numeric:tabular-nums}
+.memory-track{height:4px;background:#dbe6f6;border-radius:999px;margin-top:16px;overflow:hidden}
+.memory-track span{display:block;height:100%;background:var(--primary);transform-origin:left;border-radius:inherit;animation:memory-countdown linear forwards}
+@keyframes memory-countdown{to{transform:scaleX(0)}}
+.memory-countdown{color:var(--muted);font-size:14px}
+.memory-countdown strong{color:var(--heading);font-variant-numeric:tabular-nums}
+.memory-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}
+.memory-actions .text-link{font-size:14px}
 .assessment-page h1{font-size:clamp(25px,4vw,42px)}
 .options{display:grid;gap:10px;border:0;padding:0}
 .option{display:flex;align-items:center;min-height:52px;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
@@ -154,8 +179,6 @@ html:has(.mobile-nav-dialog[open]){overflow:hidden}
 .option input{accent-color:var(--primary);width:18px;height:18px;flex:none}
 .progress-line{display:flex;justify-content:space-between;gap:12px;font-size:14px}
 progress{width:100%;height:10px;display:block;accent-color:var(--primary)}
-.assessment-navigation{justify-content:space-between}
-.stimulus{font-size:24px;letter-spacing:.04em;background:var(--light);padding:18px;border-radius:12px}
 .shape-pattern{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--primary);background:var(--light);padding:12px;border-radius:12px}
 .shape-pattern svg{fill:currentColor}
 .error{color:#b91c1c;margin-top:12px}

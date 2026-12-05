@@ -6,7 +6,7 @@ import { Training } from '../../components/training';
 import { FAQ } from '../../components/faq';
 
 const content = {
-  'how-it-works': { title: 'How it works', text: ['Try a practice question, then work through 12 untimed questions. Your browser saves guest progress so you can return on the same device.', 'After submitting, review your total correct answers and your results across six abilities.'] },
+  'how-it-works': { title: 'How it works', text: ['Try a practice question, then work through 12 questions at your own pace. Memory sequences are shown briefly, with an option to keep them visible. Your browser saves guest progress on this device.', 'After submitting, review your total correct answers and your results across six abilities.'] },
   methodology: { title: 'Assessment methodology', text: ['This practice assessment has 12 original questions, two each in logical reasoning, pattern recognition, spatial reasoning, working memory, verbal reasoning, and numerical reasoning.', 'Each correct answer is worth one point. Incorrect answers receive zero points. Category totals range from zero to two. There is no time adjustment or population comparison.', 'This short question set has no validated IQ conversion or norms. Scores describe performance on the questions you answered.'] },
   about: { title: 'About Cogniva', text: ['Cogniva offers short cognitive practice assessments, clear results, and educational exercises for people curious about how they solve problems.'] },
   help: { title: 'Help center', text: ['Explore common questions about the assessment, your results, and membership.'] },
