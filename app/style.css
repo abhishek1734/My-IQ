@@ -175,7 +175,6 @@ html:has(.mobile-nav-dialog[open]){overflow:hidden}
 .option{display:flex;align-items:center;min-height:52px;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
 .option{transition:background-color .16s,border-color .16s}
 .option:hover,.option.selected{background:var(--light);border-color:var(--primary)}
-.option input{accent-color:var(--primary);width:18px;height:18px;flex:none}
 .progress-line{display:flex;justify-content:space-between;gap:12px;font-size:14px}
 progress{width:100%;height:10px;display:block;accent-color:var(--primary)}
 .error{color:#b91c1c;margin-top:12px}
@@ -288,3 +287,42 @@ progress{width:100%;height:10px;display:block;accent-color:var(--primary)}
   .direction-puzzle{min-height:144px}
   .direction-puzzle svg{width:132px;height:132px}
 }
+
+.assessment-steps{gap:clamp(18px,2.6vw,32px)}
+.assessment-steps h3{margin:16px 0 6px}
+.assessment-steps p{margin:0;color:var(--muted)}
+.step-illustration{height:182px;display:grid;place-items:center;padding:16px;border:1px solid #deebfd;border-radius:20px;overflow:hidden}
+.step-illustration-puzzle{background-color:#eef6ff;background-image:radial-gradient(#c9ddfa 1px,transparent 1px);background-size:14px 14px}
+.step-illustration-score{background:radial-gradient(ellipse at 78% 20%,white 0,transparent 65%),#eaf2ff}
+.step-illustration-profile{background:radial-gradient(ellipse at 12% 90%,white 0,transparent 65%),#edf1ff}
+.step-preview{background:white;border:1px solid var(--border);color:var(--heading);border-radius:14px;box-shadow:0 10px 22px #1e3a8a16}
+.step-puzzle{display:grid;grid-template-columns:repeat(2,42px);gap:5px;padding:11px;transform:rotate(-5deg)}
+.step-puzzle>span{height:42px;background:var(--light);display:grid;place-items:center;border-radius:7px}
+.step-puzzle>span:not(.step-puzzle-missing)::before{content:'';width:16px;height:16px;background:var(--primary)}
+.step-puzzle .step-puzzle-circle::before{border-radius:50%}
+.step-puzzle .step-puzzle-square::before{border-radius:3px}
+.step-puzzle .step-puzzle-diamond::before{transform:rotate(45deg);border-radius:2px}
+.step-puzzle .step-puzzle-missing{border:1px dashed var(--secondary);color:var(--primary);font-weight:700}
+.step-score,.step-profile{width:min(100%,204px);padding:13px}
+.step-score{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.step-score>div:first-child{display:grid;font-size:10px;color:var(--muted)}
+.step-score strong{color:var(--heading);font-size:29px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.step-score strong small{font-size:14px}
+.step-score-ring{display:grid;place-items:center;width:60px;aspect-ratio:1;flex:none;padding:5px;border-radius:50%;background:conic-gradient(var(--primary) 75%,#e2ecfb 0);color:var(--deep);font-size:12px;font-weight:700}
+.step-score-ring span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:white}
+.step-profile strong{font-size:13px}
+.step-profile-row{display:grid;grid-template-columns:46px 1fr;gap:5px;align-items:center;margin-top:6px;color:var(--muted);font-size:10px}
+@media(min-width:768px) and (max-width:1023px){
+  .assessment-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .step-illustration{height:154px;padding:10px}
+}
+
+.blueprint-card{padding:clamp(16px,2.2vw,24px);background:linear-gradient(145deg,#f7faff,white 65%)}
+.blueprint-card-header{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.blueprint-card-header svg{color:var(--primary)}
+.blueprint-card-header h3{font-size:18px;margin:5px 0 0}
+.blueprint-gauge{display:grid;place-items:center;flex:none;width:64px;height:64px;padding:4px;border-radius:50%}
+.blueprint-gauge>span{display:grid;justify-items:center;align-content:center;width:100%;height:100%;border-radius:50%;background:white;line-height:1.1;font-variant-numeric:tabular-nums}
+.blueprint-gauge strong{color:var(--deep);font-size:24px}
+.blueprint-gauge small{color:var(--muted);font-size:11px;margin-top:2px}
+.blueprint-card p{margin:0;font-size:14px}

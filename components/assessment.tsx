@@ -6,12 +6,12 @@ import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock3, Flag, Sparkle
 import { Logo } from './site';
 import { MotionEntrance } from './motion-entrance';
 import { QuestionVisual, Shape } from './assessment-visuals';
-import { ageRanges, educationLevels, assessmentMilestones, attemptKey, historyKey, practice, questions, readResults, validAnswers, type Attempt, type Background, type Question, type Result } from '../lib/assessment';
+import { ageRanges, educationLevels, assessmentMilestones, attemptKey, historyKey, questions, readResults, validAnswers, type Attempt, type Background, type Result } from '../lib/assessment';
 
 const milestones = assessmentMilestones(questions.length);
 const delayedMemoryIndex = questions.length - 3;
 const recallStimulus = questions.at(-1)?.stimulus;
-type Notice = { title: string; message: string; action?: 'resume' | 'exit' };
+type Notice = { title: string; message: string; action?: 'resume' | 'exit' | 'restart' };
 
 function readAttempt(): Attempt | null {
   try {
@@ -41,11 +41,20 @@ function elapsedTime(clock: { accumulatedMs: number; startedAt: number | null })
   return clock.accumulatedMs + (clock.startedAt === null ? 0 : performance.now() - clock.startedAt);
 }
 
-export function Options({ question, value, onChange }: { question: Question; value: number | null; onChange: (index: number) => void }) {
-  return <fieldset className="options"><legend className="sr-only">Choose one answer</legend>{question.options.map((option, index) =>
-    <label key={option} className={value === index ? 'option selected' : 'option'}>
-      <input type="radio" name="answer" checked={value === index} onChange={() => onChange(index)} />{option}
-    </label>)}</fieldset>;
+function createAttempt(): Attempt {
+  return { id: crypto.randomUUID(), index: 0, elapsedMs: 0, answers: questions.map(() => null) };
+}
+
+function persistAttempt(attempt: Attempt): Notice | null {
+  try {
+    localStorage.setItem(attemptKey, JSON.stringify(attempt));
+    return null;
+  } catch {
+    return {
+      title: 'Progress couldn’t be saved',
+      message: 'Browser storage is unavailable. Keep this tab open while you answer to retain your progress.',
+    };
+  }
 }
 
 const memoryDuration = 5;
@@ -108,10 +117,8 @@ function AnswerButtons({ options, onAnswer, selected, visual = false }: {
 }
 
 export function Assessment() {
-  const [phase, setPhase] = useState<'intro' | 'practice' | 'questions' | 'complete'>('intro');
+  const [phase, setPhase] = useState<'loading' | 'questions' | 'complete'>('loading');
   const [attempt, setAttempt] = useState<Attempt | null>(null);
-  const [practiceAnswer, setPracticeAnswer] = useState<number | null>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [issue, setIssue] = useState<Notice | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -120,18 +127,27 @@ export function Assessment() {
   const pauseClock = useRef<(() => void) | null>(null);
   const clock = useRef({ accumulatedMs: 0, startedAt: null as number | null });
   const heading = useRef<HTMLHeadingElement>(null);
-  const previousView = useRef('intro0false');
+  const previousView = useRef('');
   useEffect(() => {
-    const draft = readAttempt();
+    if (draftRef.current) return;
+    const saved = readAttempt();
+    const draft = saved ?? createAttempt();
+
+    if (!saved) {
+      let invalidDraft = false;
+      try {
+        const raw = localStorage.getItem(attemptKey);
+        invalidDraft = raw !== null && raw !== 'null';
+      } catch { /* The write below reports unavailable storage. */ }
+      const saveIssue = persistAttempt(draft);
+      setIssue(saveIssue ?? (invalidDraft ? {
+        title: 'Saved assessment couldn’t be loaded',
+        message: 'A new attempt is ready at Question 1.',
+      } : null));
+    }
     draftRef.current = draft;
     setAttempt(draft);
-    if (!draft) {
-      try {
-        if (localStorage.getItem(attemptKey) && localStorage.getItem(attemptKey) !== 'null') {
-          setIssue({ title: 'Saved assessment is incomplete', message: 'This browser couldn’t read the saved attempt. You can start a new assessment.' });
-        }
-      } catch { /* A failed write is shown when starting. */ }
-    }
+    setPhase('questions');
   }, []);
 
   useEffect(() => {
@@ -187,11 +203,11 @@ export function Assessment() {
       window.removeEventListener('pageshow', resume);
       pause();
     };
-  }, [phase]);
+  }, [phase, attempt?.id]);
   const showDelayedMemory = Boolean(recallStimulus && attempt?.index === delayedMemoryIndex && !attempt.memorySeen && !attempt.backgroundStep);
-  const view = [phase, attempt?.index, revealed, attempt?.milestone, attempt?.backgroundStep, showDelayedMemory].join(':');
+  const view = [phase, attempt?.id, attempt?.index, revealed, attempt?.milestone, attempt?.backgroundStep, showDelayedMemory].join(':');
   useEffect(() => {
-    if (previousView.current !== view && phase !== 'intro') heading.current?.focus();
+    if (previousView.current !== view && phase !== 'loading') heading.current?.focus();
     previousView.current = view;
   }, [view, phase]);
 
@@ -201,16 +217,10 @@ export function Assessment() {
   const seconds = String(elapsedSeconds % 60).padStart(2, '0');
 
   function save(next: Attempt) {
-    if (phase === 'questions') next = { ...next, elapsedMs: elapsedTime(clock.current) };
+    if (next.id === draftRef.current?.id) next = { ...next, elapsedMs: elapsedTime(clock.current) };
     draftRef.current = next;
     setAttempt(next);
-    try { localStorage.setItem(attemptKey, JSON.stringify(next)); setIssue(null); }
-    catch { setIssue({ title: 'Progress couldn’t be saved', message: 'Browser storage is unavailable. Keep this tab open while you answer to retain your progress.' }); }
-  }
-
-  function begin() {
-    save({ id: crypto.randomUUID(), index: 0, elapsedMs: 0, answers: questions.map(() => null) });
-    setPhase('questions');
+    setIssue(persistAttempt(next));
   }
 
   function move(index: number) {
@@ -297,14 +307,7 @@ export function Assessment() {
     </div>}
     </header>
     <main id="main" className="assessment-page">
-    {phase === 'intro' && <div className="card stack"><span className="eyebrow"><Clock3 size={15} /> About 5 minutes · {questions.length} questions</span><h1>Explore your cognitive abilities</h1><p>This practice assessment covers six abilities and has no time limit. Tap an answer to move on. You can go back to change an answer before you finish. Two optional background questions follow the scored questions.</p><p>Memory sequences disappear after {memoryDuration} seconds unless you choose to keep them visible. This browser saves your progress and elapsed time.</p><div className="actions">
-      {attempt && <button className="button primary" onClick={() => setPhase('questions')}>Resume assessment <ArrowRight size={16} /></button>}
-      <button className={'button ' + (attempt ? 'secondary' : 'primary')} onClick={() => setPhase('practice')}>{attempt ? 'Start a new attempt' : 'Try a practice question'} <ArrowRight size={16} /></button>
-    </div></div>}
-    {phase === 'practice' && <div className="card stack"><span className="eyebrow">Practice question</span><h1 ref={heading} tabIndex={-1}>{practice.prompt}</h1><Options question={practice} value={practiceAnswer} onChange={value => { setPracticeAnswer(value); setShowFeedback(false); }} />
-      {showFeedback && <p role="status">{practiceAnswer === practice.correct ? 'Correct. The sequence increases by two.' : 'The answer is 10. The sequence increases by two.'}</p>}
-      <div className="actions"><button className="button secondary" disabled={practiceAnswer === null} onClick={() => setShowFeedback(true)}>Check answer</button><button className="button primary" onClick={begin}>{attempt ? 'Replace saved attempt' : 'Begin assessment'} <ArrowRight size={16} /></button></div>
-    </div>}
+    {phase === 'loading' && <p role="status">Loading assessment…</p>}
     {phase === 'questions' && attempt && question && <div className="card assessment-card stack">
       <MotionEntrance key={view} className="stack" quick>
       {attempt.milestone ? <section className="assessment-milestone stack">
@@ -358,9 +361,20 @@ export function Assessment() {
             setIssue(null);
           }}>Resume questions</button>}
           <button className={issue.action ? 'button secondary' : 'button primary'} onClick={() => setIssue(null)}>
-            {issue.action === 'exit' ? 'Keep going' : 'Dismiss'}
+            {issue.action === 'exit' ? 'Keep going' : issue.action === 'restart' ? 'Cancel' : 'Dismiss'}
           </button>
-          {issue.action === 'exit' && <Link href="/" className="button primary" onNavigate={() => pauseClock.current?.()}>Exit assessment</Link>}
+          {issue.action === 'exit' && <>
+            <button className="button secondary" onClick={() => setIssue({
+              title: 'Start a new attempt?',
+              message: 'Your current progress will be replaced. Completed results will still be available.',
+              action: 'restart',
+            })}>Start a new attempt</button>
+            <Link href="/" className="button primary" onNavigate={() => pauseClock.current?.()}>Exit assessment</Link>
+          </>}
+          {issue.action === 'restart' && <button className="button primary" onClick={() => {
+            setRevealed(false);
+            save(createAttempt());
+          }}>Start over</button>}
         </div>
       </>}
     </dialog>

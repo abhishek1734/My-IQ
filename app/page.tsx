@@ -2,22 +2,51 @@ import Link from 'next/link';
 import { FAQ } from '../components/faq';
 
 export const metadata = { alternates: { canonical: '/' } };
-import { ArrowDown, ArrowRight, BookOpen, Brain, ChartNoAxesColumnIncreasing, Check, Clock3, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowRight, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
 import { Footer, Header, StartButton } from '../components/site';
 import { ReportPreview } from '../components/report-preview';
 
 const steps = [
-  { icon: ListChecks, title: 'Take the assessment', text: 'Work through a short set of questions at your own pace.' },
-  { icon: ChartNoAxesColumnIncreasing, title: 'Explore your results', text: 'See how you did and review your performance by ability.' },
-  { icon: Brain, title: 'Understand your profile', text: 'Learn what each category measures and where to practice next.' },
+  {
+    title: 'Take the assessment',
+    text: 'Work through 12 questions at your own pace, from visual patterns to memory and reasoning.',
+    illustration: <div className="step-illustration step-illustration-puzzle" aria-hidden="true">
+      <div className="step-preview step-puzzle">
+        <span className="step-puzzle-circle" /><span className="step-puzzle-square" />
+        <span className="step-puzzle-diamond" /><span className="step-puzzle-missing">?</span>
+      </div>
+    </div>,
+  },
+  {
+    title: 'Explore your results',
+    text: 'See how many answers you got right and review your performance by ability.',
+    illustration: <div className="step-illustration step-illustration-score" aria-hidden="true">
+      <div className="step-preview step-score">
+        <div><span>Practice score</span><strong>9<small> / 12</small></strong><span>Correct answers</span></div>
+        <div className="step-score-ring"><span>75%</span></div>
+      </div>
+    </div>,
+  },
+  {
+    title: 'Understand your profile',
+    text: 'Compare your results across six abilities and see what you’d like to practice next.',
+    illustration: <div className="step-illustration step-illustration-profile" aria-hidden="true">
+      <div className="step-preview step-profile">
+        <strong>Cognitive profile</strong>
+        {[['Logic', '100%'], ['Memory', '50%'], ['Patterns', '100%']].map(([label, width]) =>
+          <div className="step-profile-row" key={label}><span>{label}</span><span className="track"><span style={{ width }} /></span></div>
+        )}
+      </div>
+    </div>,
+  },
 ];
 const abilities = [
-  { icon: Network, title: 'Logical reasoning', text: 'Use rules and evidence to draw a conclusion.' },
-  { icon: Grid2X2, title: 'Pattern recognition', text: 'Identify structure and predict the next item.' },
-  { icon: ScanLine, title: 'Spatial reasoning', text: 'Imagine shapes and positions from another perspective.' },
-  { icon: Layers3, title: 'Working memory', text: 'Hold and apply information for a short time.' },
-  { icon: BookOpen, title: 'Verbal reasoning', text: 'Recognize relationships between words and ideas.' },
-  { icon: Fingerprint, title: 'Numerical reasoning', text: 'Find rules and relationships in numbers.' },
+  { icon: Network, title: 'Logical reasoning', score: 2, text: 'Draw a conclusion from the evidence, like checking whether a set of instructions is consistent.' },
+  { icon: Grid2X2, title: 'Pattern recognition', score: 1, text: 'Spot a repeated structure, like noticing what tends to happen before a recurring problem.' },
+  { icon: ScanLine, title: 'Spatial reasoning', score: 2, text: 'Picture how things fit or turn, like deciding whether furniture will fit through a doorway.' },
+  { icon: Layers3, title: 'Working memory', score: 1, text: 'Hold information briefly, like remembering several instructions while carrying out the first one.' },
+  { icon: BookOpen, title: 'Verbal reasoning', score: 2, text: 'Work out how words and ideas relate, like following an argument in an article.' },
+  { icon: Fingerprint, title: 'Numerical reasoning', score: 1, text: 'Use numbers to compare options, like working out which pack offers the better price per item.' },
 ];
 
 export default function Home() {
@@ -45,13 +74,36 @@ export default function Home() {
     </div></div>
     <section className="wrap section" id="how-it-works">
       <div className="section-heading"><span className="eyebrow"><ArrowDown size={15} /> How it works</span><h2>From questions to clarity.</h2><p>Take the assessment and see how you performed across six abilities.</p></div>
-      <div className="cards three">{steps.map(({ icon: Icon, title, text }) => <article className="card" key={title}><span className="tile-icon"><Icon size={24} /></span><h3>{title}</h3><p>{text}</p></article>)}</div>
+      <div className="cards three assessment-steps">
+        {steps.map(({ illustration, title, text }) => <article key={title}>
+          {illustration}
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </article>)}
+      </div>
     </section>
     <section className="tint"><div className="wrap section split-section">
       <div><span className="eyebrow"><ChartNoAxesColumnIncreasing size={15} /> Sample report</span><h2>See more than a score.</h2><p>Your practice report shows the questions you answered correctly and how you did in each ability. The illustrative score curve shows how a future validated report could present an estimate.</p><Link className="button secondary" href="/sample-report">Explore the sample report <ArrowRight size={16} /></Link></div>
       <div className="card"><h3>Your practice report</h3>{['Correct answers and category totals', 'A breakdown of your cognitive abilities', 'An explanation of how results are calculated'].map(item => <div className="check-row" key={item}><Check size={18} />{item}</div>)}</div>
     </div></section>
-    <section className="wrap section"><div className="section-heading"><h2>Six ways to explore how you think.</h2></div><div className="cards three">{abilities.map(({ icon: Icon, title, text }) => <article className="card" key={title}><span className="tile-icon"><Icon size={24} /></span><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+    <section className="wrap section" id="cognitive-blueprint" aria-labelledby="blueprint-title">
+      <div className="section-heading">
+        <h2 id="blueprint-title">Your cognitive blueprint</h2>
+        <p>Explore how the six abilities in your practice report show up in everyday tasks.</p>
+        <span className="eyebrow">Illustrative profile</span>
+      </div>
+      <div className="cards three blueprint-cards">
+        {abilities.map(({ icon: Icon, title, score, text }) => <article className="card blueprint-card" key={title}>
+          <div className="blueprint-card-header">
+            <div className="blueprint-gauge" style={{ backgroundImage: `conic-gradient(var(--primary) ${score / 2 * 100}%, #dee9fa 0)` }}>
+              <span><strong>{score}</strong><small>of 2</small></span>
+            </div>
+            <div><Icon size={18} aria-hidden="true" /><h3>{title}</h3></div>
+          </div>
+          <p>{text}</p>
+        </article>)}
+      </div>
+    </section>
     <section className="tint"><div className="wrap section cards three">
       <article className="card"><h3>Completion certificate</h3><p>Save a personal record of your completed practice assessment from your dashboard.</p><Link className="text-link" href="/dashboard">View your dashboard <ArrowRight size={16} /></Link></article>
       <article className="card"><h3>Brain training</h3><p>Practice memory, attention, and pattern recognition with short exercises.</p><Link className="text-link" href="/training">Explore exercises <ArrowRight size={16} /></Link></article>

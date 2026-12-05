@@ -26,7 +26,6 @@ export const questions: Question[] = [
   { category: 'Working memory', stimulus: '6 · 2 · 9 · 4', prompt: 'What was the second number from the end?', options: ['6', '2', '9', '4'], correct: 2 },
 ];
 
-export const practice: Question = { category: 'Numerical reasoning', prompt: 'Which number comes next? 2, 4, 6, 8, …', options: ['9', '10', '11', '12'], correct: 1 };
 export const attemptKey = 'cogniva-attempt-v1';
 export const historyKey = 'cogniva-results-v1';
 export const ageRanges = ['Under 18', '18–24', '25–34', '35–44', '45–54', '55–64', '65 or older'] as const;
