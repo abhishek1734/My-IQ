@@ -40,5 +40,5 @@ Run `npm run build:pages` locally to generate the project-site export in `out/`.
 Cogniva's canonical home is `https://mycogniva.vercel.app/`. The sitemap lists indexable marketing pages, while assessment, account, and personal report pages carry noindex metadata.
 
 1. Add `https://mycogniva.vercel.app/` as a URL-prefix property in Google Search Console.
-2. Select **HTML tag** verification. Set `GOOGLE_SITE_VERIFICATION` in Vercel's Production environment to the tag's `content` value, then redeploy and select **Verify**.
+2. Select **HTML tag** and click **Verify**. The supplied verification tag is built into the production homepage. To replace it, set `GOOGLE_SITE_VERIFICATION` to the new tag’s `content` value in Vercel’s Production environment and redeploy.
 3. In **Sitemaps**, submit `https://mycogniva.vercel.app/sitemap.xml`. Use **URL inspection** to request indexing for the homepage and check Google's crawl status.

@@ -8,9 +8,18 @@ import { Footer, Header, StartButton } from '../components/site';
 import { ReportPreview } from '../components/report-preview';
 import { MotionEntrance } from '../components/motion-entrance';
 import { latestAssessmentVersion, questionSet } from '../lib/assessment';
-import { pageMetadata, websiteSchema } from '../lib/seo';
+import { brand } from '../lib/brand';
+import { canonicalOrigin, pageMetadata, websiteSchema } from '../lib/seo';
 
-export const metadata = pageMetadata('/');
+const productionHomepage = process.env.VERCEL_ENV === 'production' ||
+  (!process.env.VERCEL_ENV && (!brand.siteUrl || new URL(brand.siteUrl).origin === canonicalOrigin.origin));
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION ||
+  (productionHomepage ? 'VAPqtku60NN5IWeeCkr5fHzMUAneBIm1jqTQG4ilAzg' : undefined);
+
+export const metadata = {
+  ...pageMetadata('/'),
+  ...(googleVerification ? { verification: { google: googleVerification } } : {}),
+};
 
 const currentQuestions = questionSet(latestAssessmentVersion);
 

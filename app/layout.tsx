@@ -10,7 +10,6 @@ export const metadata: Metadata = {
   description: brand.description,
   metadataBase: brand.siteUrl ? new URL(brand.siteUrl) : canonicalOrigin,
   ...(process.env.VERCEL_ENV === 'preview' ? { robots: { index: false, follow: true } } : {}),
-  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
