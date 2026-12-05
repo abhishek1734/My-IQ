@@ -7,6 +7,7 @@ export const metadata = { alternates: { canonical: '/' } };
 import { ArrowDown, ArrowRight, Award, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Download, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
 import { Footer, Header, StartButton } from '../components/site';
 import { ReportPreview } from '../components/report-preview';
+import { MotionEntrance } from '../components/motion-entrance';
 
 const steps = [
   {
@@ -76,13 +77,13 @@ export default function Home() {
     </div></div>
     <section className="wrap section" id="how-it-works">
       <div className="section-heading"><span className="eyebrow"><ArrowDown size={15} /> How it works</span><h2>From questions to clarity.</h2><p>Take the assessment and see how you performed across six abilities.</p></div>
-      <div className="cards three assessment-steps">
+      <MotionEntrance className="cards three assessment-steps" whenInView>
         {steps.map(({ illustration, title, text }) => <article key={title}>
           {illustration}
           <h3>{title}</h3>
           <p>{text}</p>
         </article>)}
-      </div>
+      </MotionEntrance>
     </section>
     <section className="tint"><div className="wrap section split-section">
       <div><span className="eyebrow"><ChartNoAxesColumnIncreasing size={15} /> Sample report</span><h2>See more than a score.</h2><p>Your practice report shows the questions you answered correctly and how you did in each ability. The illustrative score curve shows how a future validated report could present an estimate.</p><Link className="button secondary" href="/sample-report">Explore the sample report <ArrowRight size={16} /></Link></div>
@@ -94,7 +95,7 @@ export default function Home() {
         <p>Explore how the six abilities in your practice report show up in everyday tasks.</p>
         <span className="eyebrow">Illustrative profile</span>
       </div>
-      <div className="cards three blueprint-cards">
+      <MotionEntrance className="cards three blueprint-cards" whenInView>
         {abilities.map(({ icon: Icon, title, score, text }) => <article className="card blueprint-card" key={title}>
           <div className="blueprint-card-header">
             <div className="blueprint-gauge" style={{ backgroundImage: `conic-gradient(var(--primary) ${score / 2 * 100}%, #dee9fa 0)` }}>
@@ -104,7 +105,7 @@ export default function Home() {
           </div>
           <p>{text}</p>
         </article>)}
-      </div>
+      </MotionEntrance>
     </section>
     <div className="wrap section perspective-sections">
       <section className="split-section" id="where-you-stand" aria-labelledby="stand-title">
@@ -117,7 +118,7 @@ export default function Home() {
             <li><Check size={19} aria-hidden="true" />Your Cogniva report shows how many practice questions you answered correctly.</li>
           </ul>
         </div>
-        <div className="stand-stage">
+        <MotionEntrance className="stand-stage" whenInView>
           <div className="card stand-card">
             <span className="eyebrow">Illustrative ranking</span>
             <div className="stand-metrics">
@@ -129,7 +130,7 @@ export default function Home() {
             </div>
             <p>This example uses a hypothetical group of 100 people. Cogniva practice results do not include a population ranking.</p>
           </div>
-        </div>
+        </MotionEntrance>
       </section>
       <section className="history-feature" id="skills-in-history" aria-labelledby="history-feature-title">
         <div className="history-feature-image">
@@ -148,7 +149,7 @@ export default function Home() {
       </section>
     </div>
     <section className="tint" id="practice-resources" aria-label="Practice resources">
-      <div className="wrap section cards three resource-cards">
+      <MotionEntrance className="wrap section cards three resource-cards" whenInView>
         <article className="card resource-card">
           <div className="step-illustration step-illustration-score" aria-hidden="true">
             <div className="step-preview resource-certificate">
@@ -184,10 +185,10 @@ export default function Home() {
           <p>Learn how reasoning tasks and assessment results are interpreted.</p>
           <Link className="text-link" href="/courses">Browse lessons <ArrowRight size={16} /></Link>
         </article>
-      </div>
+      </MotionEntrance>
     </section>
     <section className="wrap section split-section download-results-section" id="download-results" aria-labelledby="download-results-title">
-      <div className="download-certificate-stage">
+      <MotionEntrance className="download-certificate-stage" whenInView>
         <div className="download-certificate-preview" role="img" aria-label="Sample Cogniva completion certificate for a completed 12-question practice assessment">
           <div className="download-certificate-brand">Cogniva<span>.</span></div>
           <span className="download-certificate-icon"><Award size={30} aria-hidden="true" /></span>
@@ -196,7 +197,7 @@ export default function Home() {
           <p>Completed the 12-question<br />Cogniva practice assessment</p>
           <span className="download-certificate-date">June 1, 2026</span>
         </div>
-      </div>
+      </MotionEntrance>
       <div className="download-results-copy">
         <h2 id="download-results-title">Take your results with you</h2>
         <p>Finish the assessment to see your practice score and save a copy for later.</p>

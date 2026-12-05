@@ -1,5 +1,6 @@
 @import "tailwindcss";
 :root{--primary:#2563eb;--hover:#1d4ed8;--pressed:#1e40af;--deep:#1e3a8a;--secondary:#60a5fa;--light:#eff6ff;--heading:#0f172a;--body:#334155;--muted:#64748b;--bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--success:#16a34a;--warning:#d97706;--error:#dc2626}
+html[data-scroll-behavior="smooth"]{scroll-behavior:smooth}
 *{box-sizing:border-box}
 body{margin:0;background:var(--surface);color:var(--body);font:16px/1.6 'Inter Variable',Inter,system-ui,sans-serif}
 h1,h2,h3,h4,.logo{font-family:'Plus Jakarta Sans Variable',system-ui,sans-serif;color:var(--heading);letter-spacing:-.045em;line-height:1.14;margin:0;font-weight:700}
