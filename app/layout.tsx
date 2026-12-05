@@ -3,6 +3,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/plus-jakarta-sans';
 import './style.css';
 import { brand } from '../lib/brand';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 export const metadata: Metadata = {
   title: { default: 'Cogniva | Discover how your mind works', template: '%s | Cogniva' },
@@ -12,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body><a className="skip" href="#main">Skip to content</a>{children}</body></html>;
+  return <html lang="en"><body><a className="skip" href="#main">Skip to content</a>{children}<SpeedInsights /></body></html>;
 }
