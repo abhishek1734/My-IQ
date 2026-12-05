@@ -1,0 +1,26 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { questions, score, validAnswers } from '../lib/assessment.ts';
+
+test('a complete attempt reports two answers for each of the six abilities', () => {
+  const answers = questions.map(question => question.correct);
+  assert.equal(validAnswers(answers), true);
+  assert.deepEqual(score({ answers }).map(({ correct, total }) => [correct, total]), Array(6).fill([2, 2]));
+});
+
+test('a single incorrect answer changes only its category result', () => {
+  const answers = questions.map(question => question.correct);
+  answers[0] = (answers[0] + 1) % questions[0].options.length;
+  const results = score({ answers });
+  assert.equal(results.find(item => item.category === questions[0].category).correct, 1);
+  assert.equal(results.reduce((count, item) => count + item.correct, 0), 11);
+});
+
+test('submission validation rejects sparse, incomplete, and out-of-range answers', () => {
+  const answers = questions.map(question => question.correct);
+  assert.equal(validAnswers(Array(questions.length)), false);
+  assert.equal(validAnswers(answers.slice(1)), false);
+  assert.equal(validAnswers([null, ...answers.slice(1)]), false);
+  assert.equal(validAnswers([-1, ...answers.slice(1)]), false);
+  assert.equal(validAnswers([questions[0].options.length, ...answers.slice(1)]), false);
+});
