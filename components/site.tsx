@@ -1,13 +1,14 @@
 import Link from 'next/link';
-import { ArrowRight, Brain, Menu } from 'lucide-react';
+import { ArrowRight, Brain } from 'lucide-react';
 import { brand } from '../lib/brand';
+import { MobileNavigation } from './mobile-navigation';
 
 const navigation = [
   ['How it works', '/#how-it-works'],
   ['Sample report', '/sample-report'],
   ['Brain training', '/training'],
   ['Pricing', '/pricing'],
-];
+] as const;
 
 export function Logo() {
   return <Link className="logo" href="/" aria-label={brand.name + ' home'}><span className="logo-mark"><Brain size={23} /></span>{brand.name}<span className="logo-dot">.</span></Link>;
@@ -21,8 +22,8 @@ export function Header() {
   return <header className="header"><div className="wrap nav-wrap">
     <Logo />
     <nav className="desktop-nav" aria-label="Primary">{navigation.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>
-    <div className="nav-actions"><Link className="sign-in" href="/sign-in">Sign in</Link><StartButton />
-    <details className="mobile-nav"><summary aria-label="Open navigation"><Menu size={22} /></summary><nav aria-label="Mobile primary">{navigation.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}<Link href="/sign-in">Sign in</Link></nav></details></div>
+    <div className="nav-actions"><Link className="sign-in" href="/sign-in">Sign in</Link><StartButton /></div>
+    <MobileNavigation links={navigation} logo={<Logo />} start={<StartButton />} />
   </div></header>;
 }
 

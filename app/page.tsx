@@ -26,7 +26,14 @@ export default function Home() {
       <div className="hero-copy">
         <h1>Discover how<br className="desktop-break" /> your <em>mind works.</em></h1>
         <p>Explore your cognitive abilities, understand your strengths, and gain personal insights through a short online assessment.</p>
-        <StartButton />
+        <div className="hero-desktop-start"><StartButton /></div>
+        <div className="hero-mobile-start" role="group" aria-labelledby="gender-start-label">
+          <p id="gender-start-label">Select your gender to start</p>
+          <div className="hero-gender-options">
+            <Link className="button primary" href="/assessment">Male</Link>
+            <Link className="button primary" href="/assessment">Female</Link>
+          </div>
+        </div>
         <div className="hero-meta"><span><Clock3 size={16} /> About 5 minutes</span><span><LockKeyhole size={16} /> No account required</span></div>
       </div>
       <ReportPreview animated />
