@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock3, Flag, Sparkles, Zap } from 'lucide-react';
 import { Logo } from './site';
-import { MotionEntrance } from './motion-entrance';
+import { MotionSequence } from './motion-entrance';
 import { DiagramTile, QuestionVisual, Shape } from './assessment-visuals';
 import { ageRanges, agreementChoices, educationLevels, assessmentMilestones, attemptKey, historyKey, isAssessmentVersion, latestAssessmentVersion, openingWord, questionForAttempt, questionSet, readResults, reflections, validAnswers, type Attempt, type Background, type Question, type Result } from '../lib/assessment';
 
@@ -316,7 +316,7 @@ export function Assessment() {
     <main id="main" className="assessment-page">
     {phase === 'loading' && <p role="status">Loading assessment…</p>}
     {phase === 'questions' && attempt && question && <div className="card assessment-card stack">
-      <MotionEntrance key={view} className="stack" quick>
+      <MotionSequence key={view} className="stack" items=":scope > section > *, :scope > :not(section)" quick>
       {showOpeningWord ? <section className="opening-memory stack">
         <span className="eyebrow">Working memory</span>
         <h1 ref={heading} tabIndex={-1}>Keep this word in mind</h1>
@@ -366,7 +366,7 @@ export function Assessment() {
           </button>
         </div>
       </>}
-      </MotionEntrance>
+      </MotionSequence>
     </div>}
     {phase === 'complete' && <div className="card stack"><span className="tile-icon"><CheckCircle2 size={24} /></span><h1 ref={heading} tabIndex={-1}>Assessment complete</h1><p>Your answers are saved. Explore your practice performance and category breakdown.</p><Link className="button primary" href="/report">View your results <ArrowRight size={16} /></Link></div>}
     <dialog ref={dialog} className="assessment-dialog" aria-labelledby="assessment-notice-title"

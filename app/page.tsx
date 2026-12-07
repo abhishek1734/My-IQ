@@ -7,7 +7,7 @@ import { FAQ } from '../components/faq';
 import { ArrowDown, ArrowRight, Award, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Download, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
 import { Footer, Header, StartButton } from '../components/site';
 import { ReportPreview } from '../components/report-preview';
-import { MotionEntrance } from '../components/motion-entrance';
+import { MotionSequence } from '../components/motion-entrance';
 import { latestAssessmentVersion, questionSet } from '../lib/assessment';
 import { brand } from '../lib/brand';
 import { canonicalOrigin, pageMetadata, websiteSchema } from '../lib/seo';
@@ -71,7 +71,7 @@ export default function Home() {
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c') }} />
     <Header sticky /><main id="main" className="home-main">
-    <section className="hero"><div className="wrap hero-grid">
+    <section className="hero"><MotionSequence className="wrap hero-grid" items=".hero-copy > *, .report-stage">
       <div className="hero-copy">
         <h1>Discover how<br className="desktop-break" /> your <em>mind works.</em></h1>
         <p>Take a short online cognitive assessment and get a personal report showing how you performed across six abilities, including reasoning and memory.</p>
@@ -86,24 +86,24 @@ export default function Home() {
         <div className="hero-meta"><span><Clock3 size={16} /> About 5 minutes</span><span><LockKeyhole size={16} /> No account required</span></div>
       </div>
       <ReportPreview animated />
-    </div></section>
-    <div className="trust"><div className="wrap trust-grid">
+    </MotionSequence></section>
+    <div className="trust"><MotionSequence className="wrap trust-grid">
       <Link href="/methodology"><ListChecks size={22} /><span><strong>Clear methodology</strong><small>See what each question measures</small></span></Link>
       <Link href="/privacy"><ShieldCheck size={22} /><span><strong>Private by default</strong><small>Guest results stay on this device</small></span></Link>
       <Link href="/sample-report"><ChartNoAxesColumnIncreasing size={22} /><span><strong>Transparent results</strong><small>Understand how scores are shown</small></span></Link>
-    </div></div>
+    </MotionSequence></div>
     <section className="wrap section" id="how-it-works">
-      <div className="section-heading"><span className="eyebrow"><ArrowDown size={15} /> How it works</span><h2>From questions to clarity.</h2><p>Take the assessment and see how you performed across six abilities.</p></div>
-      <MotionEntrance className="cards three assessment-steps" whenInView>
+      <MotionSequence className="section-heading"><span className="eyebrow"><ArrowDown size={15} /> How it works</span><h2>From questions to clarity.</h2><p>Take the assessment and see how you performed across six abilities.</p></MotionSequence>
+      <MotionSequence className="cards three assessment-steps">
         {steps.map(({ illustration, title, text }) => <article key={title}>
           {illustration}
           <h3>{title}</h3>
           <p>{text}</p>
         </article>)}
-      </MotionEntrance>
+      </MotionSequence>
     </section>
     <section className="wrap section" id="sample-report" aria-labelledby="sample-report-title">
-      <div className="sample-report-feature">
+      <MotionSequence className="sample-report-feature" items=".sample-report-preview-image, .sample-report-copy > *">
         <Image
           className="sample-report-preview-image"
           src={sampleReportBackground}
@@ -115,15 +115,15 @@ export default function Home() {
           <p>Review your answers and see your results by ability.</p>
           <Link className="button primary" href="/sample-report">Explore the sample report</Link>
         </div>
-      </div>
+      </MotionSequence>
     </section>
     <section className="wrap section" id="cognitive-blueprint" aria-labelledby="blueprint-title">
-      <div className="section-heading">
+      <MotionSequence className="section-heading">
         <h2 id="blueprint-title">Your cognitive blueprint</h2>
         <p>Explore how the six abilities in your practice report show up in everyday tasks.</p>
         <span className="eyebrow">Illustrative profile</span>
-      </div>
-      <MotionEntrance className="cards three blueprint-cards" whenInView>
+      </MotionSequence>
+      <MotionSequence className="cards three blueprint-cards">
         {abilities.map(({ icon: Icon, title, score, text }) => {
           const total = currentQuestions.filter(question => question.category === title).length;
           const correct = Math.min(score, total);
@@ -137,11 +137,11 @@ export default function Home() {
           <p>{text}</p>
         </article>;
         })}
-      </MotionEntrance>
+      </MotionSequence>
     </section>
     <div className="wrap section perspective-sections">
       <section className="split-section" id="where-you-stand" aria-labelledby="stand-title">
-        <div className="stand-copy">
+        <MotionSequence className="stand-copy" items=":scope > h2, :scope > p, .stand-checklist > li">
           <h2 id="stand-title">Where you stand</h2>
           <p>A percentile places a score within a comparison group. Here’s how to read one.</p>
           <ul className="stand-checklist">
@@ -149,8 +149,8 @@ export default function Home() {
             <li><Check size={19} aria-hidden="true" />The same score can fall at different percentiles in different groups.</li>
             <li><Check size={19} aria-hidden="true" />Your Cogniva report shows how many practice questions you answered correctly.</li>
           </ul>
-        </div>
-        <MotionEntrance className="stand-stage" whenInView>
+        </MotionSequence>
+        <MotionSequence className="stand-stage">
           <div className="card stand-card">
             <span className="eyebrow">Illustrative ranking</span>
             <div className="stand-metrics">
@@ -162,9 +162,9 @@ export default function Home() {
             </div>
             <p>This example uses a hypothetical group of 100 people. Cogniva practice results do not include a population ranking.</p>
           </div>
-        </MotionEntrance>
+        </MotionSequence>
       </section>
-      <section className="history-feature" id="skills-in-history" aria-labelledby="history-feature-title">
+      <MotionSequence as="section" className="history-feature" items=".history-feature-image, .history-feature-copy > *, .history-feature-examples" id="skills-in-history" aria-labelledby="history-feature-title">
         <div className="history-feature-image">
           <Image src={johnsonPortrait} unoptimized alt="Illustrated portrait of Katherine Johnson with orbital paths behind her" sizes="(max-width: 700px) 100vw, (max-width: 1023px) 36vw, 400px" />
         </div>
@@ -178,10 +178,10 @@ export default function Home() {
           <div><dt>Ada Lovelace</dt><dd>Early computing algorithms</dd></div>
           <div><dt>Florence Nightingale</dt><dd>Visualizing health data</dd></div>
         </dl>
-      </section>
+      </MotionSequence>
     </div>
     <section className="tint" id="practice-resources" aria-label="Practice resources">
-      <MotionEntrance className="wrap section cards three resource-cards" whenInView>
+      <MotionSequence className="wrap section cards three resource-cards">
         <article className="card resource-card">
           <div className="step-illustration step-illustration-score" aria-hidden="true">
             <div className="step-preview resource-certificate">
@@ -217,10 +217,10 @@ export default function Home() {
           <p>Learn how reasoning tasks and assessment results are interpreted.</p>
           <Link className="text-link" href="/courses">Browse lessons <ArrowRight size={16} /></Link>
         </article>
-      </MotionEntrance>
+      </MotionSequence>
     </section>
     <section className="wrap section split-section download-results-section" id="download-results" aria-labelledby="download-results-title">
-      <MotionEntrance className="download-certificate-stage" whenInView>
+      <MotionSequence className="download-certificate-stage">
         <div className="download-certificate-preview" role="img" aria-label="Sample Cogniva completion certificate for a completed practice assessment">
           <div className="download-certificate-brand">Cogniva<span>.</span></div>
           <span className="download-certificate-icon"><Award size={30} aria-hidden="true" /></span>
@@ -229,8 +229,8 @@ export default function Home() {
           <p>Completed the<br />Cogniva practice assessment</p>
           <span className="download-certificate-date">June 1, 2026</span>
         </div>
-      </MotionEntrance>
-      <div className="download-results-copy">
+      </MotionSequence>
+      <MotionSequence className="download-results-copy" items=":scope > h2, :scope > p, .stand-checklist > li, :scope > a">
         <h2 id="download-results-title">Take your results with you</h2>
         <p>Finish the assessment to see your practice score and save a copy for later.</p>
         <ul className="stand-checklist">
@@ -238,10 +238,10 @@ export default function Home() {
           <li><Check size={19} aria-hidden="true" />Keep a separate completion certificate for your records.</li>
         </ul>
         <Link className="button primary" href="/assessment"><Download size={18} aria-hidden="true" /> Start the test to get your report</Link>
-      </div>
+      </MotionSequence>
     </section>
-    <section className="wrap section split-section" id="pricing"><div><h2>Start practicing for free.</h2><p>Take the assessment, review your practice report, and save a personal completion record in this browser.</p><Link className="text-link" href="/pricing">See pricing and membership availability <ArrowRight size={16} /></Link></div><article className="card stack"><h3>Guest practice</h3><div className="score">Free</div><p>One practice assessment, a category breakdown, and a printable completion record.</p><StartButton /></article></section>
-    <section className="tint"><div className="wrap section reading"><h2>Frequently asked questions</h2><FAQ /></div></section>
-    <section className="wrap final-section"><div className="final-cta"><div><h2>Ready to explore your abilities?</h2><p>Try the short practice assessment at your own pace.</p></div><StartButton /></div></section>
+    <MotionSequence as="section" className="wrap section split-section" items=":scope > div > *, :scope > article" id="pricing"><div><h2>Start practicing for free.</h2><p>Take the assessment, review your practice report, and save a personal completion record in this browser.</p><Link className="text-link" href="/pricing">See pricing and membership availability <ArrowRight size={16} /></Link></div><article className="card stack"><h3>Guest practice</h3><div className="score">Free</div><p>One practice assessment, a category breakdown, and a printable completion record.</p><StartButton /></article></MotionSequence>
+    <section className="tint"><MotionSequence className="wrap section reading" items=":scope > h2, .faq > details"><h2>Frequently asked questions</h2><FAQ /></MotionSequence></section>
+    <section className="wrap final-section"><MotionSequence className="final-cta" items=":scope > div > *, :scope > a"><div><h2>Ready to explore your abilities?</h2><p>Try the short practice assessment at your own pace.</p></div><StartButton /></MotionSequence></section>
   </main><Footer /></>;
 }

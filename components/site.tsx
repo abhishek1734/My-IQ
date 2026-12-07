@@ -3,6 +3,7 @@ import { ArrowRight, Brain } from 'lucide-react';
 import { brand } from '../lib/brand';
 import { MobileNavigation } from './mobile-navigation';
 import { ScrollHeader } from './scroll-header';
+import { MotionSequence } from './motion-entrance';
 
 const navigation = [
   ['How it works', '/#how-it-works'],
@@ -35,13 +36,13 @@ export function Footer() {
     ['Cogniva', 'About|/about', 'Methodology|/methodology', 'Pricing|/pricing', 'Help center|/help', 'Contact|/contact'],
     ['Account and policies', 'Your dashboard|/dashboard', 'Certificate verification|/verify', 'Privacy|/privacy', 'Terms|/terms', 'Subscription and refunds|/subscription-policy'],
   ];
-  return <footer className="footer"><div className="wrap footer-grid">
+  return <footer className="footer"><MotionSequence className="wrap footer-grid">
     <div><Logo /><p>Understand how you think.</p></div>
     {columns.map(([title, ...links]) => <div key={title}><strong>{title}</strong>{links.map(item => { const [label, href] = item.split('|'); return <Link key={href} href={href}>{label}</Link>; })}</div>)}
     <small>© {new Date().getFullYear()} {brand.name}</small>
-  </div></footer>;
+  </MotionSequence></footer>;
 }
 
 export function PublicPage({ children }: { children: React.ReactNode }) {
-  return <><Header /><main id="main" className="wrap content-page">{children}</main><Footer /></>;
+  return <><Header /><MotionSequence as="main" id="main" className="wrap content-page" items=":scope > :not(.cards), :scope > .cards > *">{children}</MotionSequence><Footer /></>;
 }
