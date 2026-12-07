@@ -87,7 +87,7 @@ export default function Home() {
       </div>
       <ReportPreview />
     </MotionSequence></section>
-    <div className="trust"><MotionSequence className="wrap trust-grid">
+    <div className="trust"><MotionSequence className="wrap trust-grid" revealOnMount>
       <Link href="/methodology"><ListChecks size={22} /><span><strong>Clear methodology</strong><small>See what each question measures</small></span></Link>
       <Link href="/privacy"><ShieldCheck size={22} /><span><strong>Private by default</strong><small>Guest results stay on this device</small></span></Link>
       <Link href="/sample-report"><ChartNoAxesColumnIncreasing size={22} /><span><strong>Transparent results</strong><small>Understand how scores are shown</small></span></Link>
