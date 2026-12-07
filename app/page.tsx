@@ -104,18 +104,17 @@ export default function Home() {
     </section>
     <section className="wrap section" id="sample-report" aria-labelledby="sample-report-title">
       <div className="sample-report-feature">
-        <div className="sample-report-copy">
-          <span className="sample-report-wordmark">{brand.name}</span>
-          <h2 id="sample-report-title">See more<br /> than a <span>score.</span></h2>
-          <p>Review your answers and see your results by ability.</p>
-          <Link className="button primary" href="/sample-report">Explore the sample report</Link>
-        </div>
         <Image
           className="sample-report-preview-image"
           src={sampleReportBackground}
           alt="Tablet displaying an example Cogniva report with answer review and ability charts"
           unoptimized
         />
+        <div className="sample-report-copy">
+          <h2 id="sample-report-title">See more<br /> than a <span>score.</span></h2>
+          <p>Review your answers and see your results by ability.</p>
+          <Link className="button primary" href="/sample-report">Explore the sample report</Link>
+        </div>
       </div>
     </section>
     <section className="wrap section" id="cognitive-blueprint" aria-labelledby="blueprint-title">
