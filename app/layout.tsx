@@ -6,9 +6,11 @@ import { brand } from '../lib/brand';
 import { canonicalOrigin } from '../lib/seo';
 
 export const metadata: Metadata = {
+  applicationName: brand.name,
   title: { default: 'Cogniva | Online Cognitive Assessment', template: '%s | Cogniva' },
   description: brand.description,
   metadataBase: brand.siteUrl ? new URL(brand.siteUrl) : canonicalOrigin,
+  icons: { icon: { url: '/favicon.png', type: 'image/png', sizes: '64x64' } },
   ...(process.env.VERCEL_ENV === 'preview' ? { robots: { index: false, follow: true } } : {}),
 };
 
