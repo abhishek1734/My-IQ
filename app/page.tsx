@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import johnsonPortrait from '../public/katherine-johnson.webp';
-import sampleReportPreview from '../public/sample-report-preview.webp';
+import sampleReportBackground from '../public/sample-report-background.png.png';
 import { FAQ } from '../components/faq';
 
 import { ArrowDown, ArrowRight, Award, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Download, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
@@ -102,19 +102,22 @@ export default function Home() {
         </article>)}
       </MotionEntrance>
     </section>
-    <section className="tint" id="sample-report" aria-labelledby="sample-report-title"><div className="wrap section split-section">
-      <div>
-        <h2 id="sample-report-title">See more than a score.</h2>
-        <p>Your practice report shows the questions you answered correctly and how you did in each ability. The illustrative score curve shows how a future validated report could present an estimate.</p>
-        <Link className="button secondary" href="/sample-report">Explore the sample report <ArrowRight size={16} /></Link>
+    <section className="wrap section" id="sample-report" aria-labelledby="sample-report-title">
+      <div className="sample-report-feature">
+        <div className="sample-report-copy">
+          <span className="sample-report-wordmark">{brand.name}</span>
+          <h2 id="sample-report-title">See more<br /> than a <span>score.</span></h2>
+          <p>Review your answers and see your results by ability.</p>
+          <Link className="button primary" href="/sample-report">Explore the sample report</Link>
+        </div>
+        <Image
+          className="sample-report-preview-image"
+          src={sampleReportBackground}
+          alt="Tablet displaying an example Cogniva report with answer review and ability charts"
+          unoptimized
+        />
       </div>
-      <Image
-        className="sample-report-preview-image"
-        src={sampleReportPreview}
-        alt="Illustrative Cogniva report with 12 of 16 correct answers and a breakdown by ability"
-        unoptimized
-      />
-    </div></section>
+    </section>
     <section className="wrap section" id="cognitive-blueprint" aria-labelledby="blueprint-title">
       <div className="section-heading">
         <h2 id="blueprint-title">Your cognitive blueprint</h2>
