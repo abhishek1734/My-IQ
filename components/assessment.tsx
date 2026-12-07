@@ -384,7 +384,7 @@ export function Assessment() {
       </section> : attempt.reflection ? <section className="assessment-background stack">
         <h1 ref={heading} tabIndex={-1}>{reflections[attempt.reflection]}</h1>
         <AnswerButtons options={agreementChoices} agreement onAnswer={() => save({ ...attempt, reflection: undefined })} />
-      </section> : attempt.milestone ? <section className="assessment-milestone stack">
+      </section> : attempt.milestone ? <section className={firstMilestone ? 'assessment-milestone pace-milestone' : 'assessment-milestone stack'}>
         {firstMilestone ? <>
           <h1 ref={heading} tabIndex={-1}>{fastStart ? 'Impressive speed! You’re off to a fast start.' : 'Your Mind Is Just Getting Warmed Up!'}</h1>
           <PaceIllustration fast={fastStart} progress={answered / questions.length} />
