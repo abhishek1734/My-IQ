@@ -1,14 +1,38 @@
 'use client';
 
 import Link from 'next/link';
+import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type Ref } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock3, Flag, Sparkles, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CircleAlert, Clock3, Flag, Sparkles, Zap } from 'lucide-react';
 import { Logo } from './site';
 import { MotionSequence } from './motion-entrance';
 import { DiagramTile, QuestionVisual, Shape } from './assessment-visuals';
 import { ageRanges, agreementChoices, educationLevels, assessmentMilestones, attemptKey, historyKey, isAssessmentVersion, latestAssessmentVersion, openingWord, questionForAttempt, questionSet, readResults, reflections, validAnswers, type Attempt, type Background, type Question, type Result } from '../lib/assessment';
 
 type Notice = { title: string; message: string; action?: 'resume' | 'exit' | 'restart' };
+
+function MilestoneMeter({ progress, icon: Icon }: { progress: number; icon: typeof Flag }) {
+  const reducedMotion = useReducedMotion();
+
+  return <div className="milestone-meter" aria-hidden="true">
+    <svg className="milestone-meter-ring" viewBox="0 0 144 144" fill="none" strokeWidth="8">
+      <circle cx="72" cy="72" r="66" stroke="#dce8fb" />
+      <motion.circle cx="72" cy="72" r="66" stroke="var(--primary)" strokeLinecap="round"
+        initial={reducedMotion ? false : { pathLength: 0 }}
+        animate={{ pathLength: progress }}
+        transition={{ duration: reducedMotion ? 0 : 1, ease: [0.22, 1, 0.36, 1] }} />
+    </svg>
+    <div>
+      <motion.span className="milestone-meter-icon"
+        initial={reducedMotion ? false : { opacity: 0, scale: 0.65, rotate: -15 }}
+        animate={{ opacity: 1, scale: 1, rotate: 0 }}
+        transition={{ duration: reducedMotion ? 0 : 0.55, delay: reducedMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }}>
+        <Icon size={26} />
+      </motion.span>
+      <strong>{Math.round(progress * 100)}%</strong>
+    </div>
+  </div>;
+}
 
 function readAttempt(): Attempt | null {
   try {
@@ -316,9 +340,9 @@ export function Assessment() {
     <main id="main" className="assessment-page">
     {phase === 'loading' && <p role="status">Loading assessment…</p>}
     {phase === 'questions' && attempt && question && <div className="card assessment-card stack">
-      <MotionSequence key={view} className="stack" items=":scope > section > *, :scope > :not(section)">
+      <MotionSequence key={view} className="stack" items=":scope > section > *, :scope > :not(section)"
+        revealOnMount={Boolean(attempt.milestone && !attempt.reflection && !showOpeningWord)}>
       {showOpeningWord ? <section className="opening-memory stack">
-        <span className="eyebrow">Working memory</span>
         <h1 ref={heading} tabIndex={-1}>Keep this word in mind</h1>
         <p>We’ll ask you to recognize it later in the assessment.</p>
         <div className="opening-memory-word">{openingWord}</div>
@@ -334,11 +358,8 @@ export function Assessment() {
       </section> : attempt.milestone ? <section className="assessment-milestone stack">
         <span className="eyebrow">{answered} of {questions.length} answered</span>
         <h1 ref={heading} tabIndex={-1}>{answered >= milestones.at(-1)! ? 'You’re nearly there' : answered >= questions.length / 2 ? 'You’ve reached the halfway point' : 'You’re off to a strong start'}</h1>
-        <div className="milestone-meter" aria-hidden="true" style={{ backgroundImage: `conic-gradient(var(--primary) ${100 * answered / questions.length}%, #dce8fb 0)` }}>
-          <div>{answered >= milestones.at(-1)! ? <Flag size={26} /> : answered >= questions.length / 2 ? <Sparkles size={26} /> : <Zap size={26} />}
-            <strong>{Math.round(100 * answered / questions.length)}%</strong>
-          </div>
-        </div>
+        <MilestoneMeter progress={answered / questions.length}
+          icon={answered >= milestones.at(-1)! ? Flag : answered >= questions.length / 2 ? Sparkles : Zap} />
         <p>{questions.length - answered} questions to go. Take them at your own pace.</p>
         <button className="button primary" onClick={() => save({ ...attempt, milestone: undefined })}>Continue assessment <ArrowRight size={16} /></button>
       </section> : attempt.backgroundStep ? <section className="assessment-background stack">
@@ -348,9 +369,7 @@ export function Assessment() {
         <AnswerButtons options={attempt.backgroundStep === 'age' ? ageRanges : educationLevels}
           onAnswer={index => answerBackground(attempt.backgroundStep === 'age' ? ageRanges[index] : educationLevels[index])} />
         <button className="text-link" onClick={() => answerBackground()}>Skip question <ArrowRight size={16} /></button>
-      </section> : <>
-        <div className="assessment-question-meta"><strong>{showDelayedMemory ? 'Memory preview' : `Question ${attempt.index + 1} of ${questions.length}`}</strong><span className="eyebrow">{showDelayedMemory ? 'Working memory' : question.category}</span></div>
-        {showDelayedMemory && recallStimulus ? <MemorySequence stimulus={recallStimulus} heading={heading} delayed
+      </section> : showDelayedMemory && recallStimulus ? <MemorySequence stimulus={recallStimulus} heading={heading} delayed
           reveal={() => save({ ...attempt, memorySeen: true })} /> :
           question.stimulus && !revealed && !(attempt.index === questions.length - 1 && attempt.memorySeen)
           ? <MemorySequence stimulus={question.stimulus} heading={heading} reveal={setRevealed} /> : <>
@@ -359,12 +378,6 @@ export function Assessment() {
             <QuestionVisual question={question} />
             <AnswerButtons options={question.options} onAnswer={answerQuestion} selected={attempt.answers[attempt.index]} visual={Boolean(question.pattern || question.diagram)} diagram={question.diagram} />
           </div>
-        </>}
-        <div className="assessment-navigation">
-          <button className="button secondary" disabled={!attempt.index} onClick={() => move(attempt.index - 1)}>
-            <ArrowLeft size={16} /> Back
-          </button>
-        </div>
       </>}
       </MotionSequence>
     </div>}
