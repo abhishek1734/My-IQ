@@ -85,7 +85,7 @@ export default function Home() {
         </div>
         <div className="hero-meta"><span><Clock3 size={16} /> About 5 minutes</span><span><LockKeyhole size={16} /> No account required</span></div>
       </div>
-      <ReportPreview animated />
+      <ReportPreview />
     </MotionSequence></section>
     <div className="trust"><MotionSequence className="wrap trust-grid">
       <Link href="/methodology"><ListChecks size={22} /><span><strong>Clear methodology</strong><small>See what each question measures</small></span></Link>

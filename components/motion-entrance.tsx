@@ -1,28 +1,15 @@
 'use client';
 
-import { animate, inView, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { animate, inView, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, type ComponentPropsWithoutRef } from 'react';
 
-const visible = { opacity: 1, y: 0 };
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function MotionEntrance({ children }: { children: ReactNode }) {
-  const reducedMotion = useReducedMotion();
-
-  return <motion.div
-    className="motion-entrance"
-    initial={reducedMotion ? false : { opacity: 0.65, y: 16 }}
-    animate={visible}
-    transition={{ duration: reducedMotion ? 0 : 0.48, ease }}
-  >{children}</motion.div>;
-}
-
 export function MotionSequence({
-  as: Tag = 'div', items = ':scope > *', quick = false, children, ...props
+  as: Tag = 'div', items = ':scope > *', children, ...props
 }: ComponentPropsWithoutRef<'div'> & {
   as?: 'div' | 'main' | 'section';
   items?: string;
-  quick?: boolean;
 }) {
   const scope = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
@@ -30,16 +17,23 @@ export function MotionSequence({
   useEffect(() => {
     if (reducedMotion || !scope.current) return;
 
-    const elements = Array.from(scope.current.querySelectorAll<HTMLElement>(items));
+    const elements = Array.from(scope.current.querySelectorAll<HTMLElement>(items)).filter(item => {
+      const bounds = item.getBoundingClientRect();
+      return bounds.height > 0 && (bounds.top >= window.innerHeight || bounds.bottom <= 0);
+    });
+    for (const item of elements) item.setAttribute('data-motion-item', 'pending');
+
     const active = new Map<HTMLElement, { cancel: () => void; opacity: string }>();
     const stopObserving = inView(elements, element => {
       const item = element as HTMLElement;
+      if (item.getAttribute('data-motion-item') !== 'pending') return;
+      item.setAttribute('data-motion-item', 'playing');
       const opacity = item.style.opacity;
       const fullOpacity = Number(getComputedStyle(item).opacity);
-      const delay = Math.min(elements.indexOf(item), 4) * (quick ? 0.028 : 0.065);
-      const playback = animate(item, { opacity: [fullOpacity * 0.55, fullOpacity] }, {
+      const delay = Math.min(elements.indexOf(item), 4) * 0.085;
+      const playback = animate(item, { opacity: [0, fullOpacity] }, {
         delay,
-        duration: quick ? 0.22 : 0.46,
+        duration: 0.9,
         ease,
         onComplete: () => {
           item.style.opacity = opacity;
@@ -47,19 +41,25 @@ export function MotionSequence({
           active.delete(item);
         },
       });
-      item.setAttribute('data-motion-item', '');
       active.set(item, { cancel: () => playback.cancel(), opacity });
-    }, { margin: '0px 0px -16px 0px' });
+
+      return () => {
+        if (!active.delete(item)) return;
+        playback.cancel();
+        item.style.opacity = opacity;
+        item.setAttribute('data-motion-item', 'pending');
+      };
+    });
 
     return () => {
       stopObserving();
       for (const [item, { cancel, opacity }] of active) {
         cancel();
         item.style.opacity = opacity;
-        item.removeAttribute('data-motion-item');
       }
+      for (const item of elements) item.removeAttribute('data-motion-item');
     };
-  }, [items, quick, reducedMotion]);
+  }, [items, reducedMotion]);
 
   return <Tag ref={element => { scope.current = element; }} {...props}>{children}</Tag>;
 }

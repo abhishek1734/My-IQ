@@ -316,7 +316,7 @@ export function Assessment() {
     <main id="main" className="assessment-page">
     {phase === 'loading' && <p role="status">Loading assessment…</p>}
     {phase === 'questions' && attempt && question && <div className="card assessment-card stack">
-      <MotionSequence key={view} className="stack" items=":scope > section > *, :scope > :not(section)" quick>
+      <MotionSequence key={view} className="stack" items=":scope > section > *, :scope > :not(section)">
       {showOpeningWord ? <section className="opening-memory stack">
         <span className="eyebrow">Working memory</span>
         <h1 ref={heading} tabIndex={-1}>Keep this word in mind</h1>

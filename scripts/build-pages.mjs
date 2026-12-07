@@ -20,7 +20,7 @@ function write(path, content) {
 try {
   for (const path of [
     'package.json', 'tsconfig.json', 'postcss.config.mjs',
-    'app/layout.tsx', 'app/icon.png', 'app/template.tsx', 'app/page.tsx', 'app/style.css', 'app/robots.ts', 'app/sitemap.ts',
+    'app/layout.tsx', 'app/page.tsx', 'app/style.css', 'app/robots.ts', 'app/sitemap.ts',
     'lib/assessment.ts', 'lib/brand.ts', 'lib/seo.ts',
     ...pages.map(page => 'app/' + page),
     ...publicComponents.map(component => 'components/' + component + '.tsx'),
