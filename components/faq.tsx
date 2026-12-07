@@ -6,5 +6,10 @@ export function FAQ() {
     ['Can I access my results later?', 'Your guest results remain in the same browser until you clear them or clear browser storage.'],
     ['How do I manage my subscription?', 'Membership availability and cancellation details are on the pricing and subscription policy pages.'],
   ];
-  return <div className="faq">{items.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>;
+  return <div className="faq">
+    {items.map(([question, answer]) => <details key={question}>
+      <summary>{question}</summary>
+      <div className="faq-answer"><p>{answer}</p></div>
+    </details>)}
+  </div>;
 }

@@ -71,7 +71,7 @@ export default function Home() {
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c') }} />
     <Header sticky /><main id="main" className="home-main">
-    <section className="hero"><MotionSequence className="wrap hero-grid" items=".hero-copy > *, .report-stage">
+    <section className="hero"><MotionSequence className="wrap hero-grid" items=".hero-copy > *, .report-stage" revealOnMount>
       <div className="hero-copy">
         <h1>Discover how<br className="desktop-break" /> your <em>mind works.</em></h1>
         <p>Take a short online cognitive assessment and get a personal report showing how you performed across six abilities, including reasoning and memory.</p>

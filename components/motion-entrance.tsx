@@ -6,10 +6,11 @@ import { useEffect, useRef, type ComponentPropsWithoutRef } from 'react';
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export function MotionSequence({
-  as: Tag = 'div', items = ':scope > *', children, ...props
+  as: Tag = 'div', items = ':scope > *', revealOnMount = false, children, ...props
 }: ComponentPropsWithoutRef<'div'> & {
   as?: 'div' | 'main' | 'section';
   items?: string;
+  revealOnMount?: boolean;
 }) {
   const scope = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
@@ -19,7 +20,7 @@ export function MotionSequence({
 
     const elements = Array.from(scope.current.querySelectorAll<HTMLElement>(items)).filter(item => {
       const bounds = item.getBoundingClientRect();
-      return bounds.height > 0 && (bounds.top >= window.innerHeight || bounds.bottom <= 0);
+      return bounds.height > 0 && (revealOnMount || bounds.top >= window.innerHeight || bounds.bottom <= 0);
     });
     for (const item of elements) item.setAttribute('data-motion-item', 'pending');
 
@@ -71,7 +72,7 @@ export function MotionSequence({
       for (const cancel of active.values()) cancel();
       for (const item of elements) item.removeAttribute('data-motion-item');
     };
-  }, [items, reducedMotion]);
+  }, [items, reducedMotion, revealOnMount]);
 
   return <Tag ref={element => { scope.current = element; }} {...props}>{children}</Tag>;
 }
