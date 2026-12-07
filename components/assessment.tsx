@@ -350,11 +350,8 @@ export function Assessment() {
           I’m ready <ArrowRight size={16} aria-hidden="true" />
         </button>
       </section> : attempt.reflection ? <section className="assessment-background stack">
-        <span className="eyebrow">Optional reflection</span>
         <h1 ref={heading} tabIndex={-1}>{reflections[attempt.reflection]}</h1>
-        <p>Your response doesn’t affect your score.</p>
         <AnswerButtons options={agreementChoices} agreement onAnswer={() => save({ ...attempt, reflection: undefined })} />
-        <button className="text-link" onClick={() => save({ ...attempt, reflection: undefined })}>Skip reflection <ArrowRight size={16} /></button>
       </section> : attempt.milestone ? <section className="assessment-milestone stack">
         <span className="eyebrow">{answered} of {questions.length} answered</span>
         <h1 ref={heading} tabIndex={-1}>{answered >= milestones.at(-1)! ? 'You’re nearly there' : answered >= questions.length / 2 ? 'You’ve reached the halfway point' : 'You’re off to a strong start'}</h1>
