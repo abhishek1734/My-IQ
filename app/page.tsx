@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import johnsonPortrait from '../public/katherine-johnson.webp';
+import sampleReportPreview from '../public/sample-report-preview.webp';
 import { FAQ } from '../components/faq';
 
 import { ArrowDown, ArrowRight, Award, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Download, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
@@ -101,9 +102,18 @@ export default function Home() {
         </article>)}
       </MotionEntrance>
     </section>
-    <section className="tint"><div className="wrap section split-section">
-      <div><span className="eyebrow"><ChartNoAxesColumnIncreasing size={15} /> Sample report</span><h2>See more than a score.</h2><p>Your practice report shows the questions you answered correctly and how you did in each ability. The illustrative score curve shows how a future validated report could present an estimate.</p><Link className="button secondary" href="/sample-report">Explore the sample report <ArrowRight size={16} /></Link></div>
-      <div className="card"><h3>Your practice report</h3>{['Correct answers and category totals', 'A breakdown of your cognitive abilities', 'An explanation of how results are calculated'].map(item => <div className="check-row" key={item}><Check size={18} />{item}</div>)}</div>
+    <section className="tint" id="sample-report" aria-labelledby="sample-report-title"><div className="wrap section split-section">
+      <div>
+        <h2 id="sample-report-title">See more than a score.</h2>
+        <p>Your practice report shows the questions you answered correctly and how you did in each ability. The illustrative score curve shows how a future validated report could present an estimate.</p>
+        <Link className="button secondary" href="/sample-report">Explore the sample report <ArrowRight size={16} /></Link>
+      </div>
+      <Image
+        className="sample-report-preview-image"
+        src={sampleReportPreview}
+        alt="Illustrative Cogniva report with 12 of 16 correct answers and a breakdown by ability"
+        unoptimized
+      />
     </div></section>
     <section className="wrap section" id="cognitive-blueprint" aria-labelledby="blueprint-title">
       <div className="section-heading">
