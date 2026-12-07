@@ -3,13 +3,31 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type Ref } from 'react';
-import { ArrowRight, CheckCircle2, CircleAlert, Clock3, Flag, Sparkles, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CircleAlert, Clock3, Flag, Gauge, Sparkles } from 'lucide-react';
 import { Logo } from './site';
 import { MotionSequence } from './motion-entrance';
 import { DiagramTile, QuestionVisual, Shape } from './assessment-visuals';
 import { ageRanges, agreementChoices, educationLevels, assessmentMilestones, attemptKey, historyKey, isAssessmentVersion, latestAssessmentVersion, openingWord, questionForAttempt, questionSet, readResults, reflections, validAnswers, type Attempt, type Background, type Question, type Result } from '../lib/assessment';
 
 type Notice = { title: string; message: string; action?: 'resume' | 'exit' | 'restart' };
+const fastAnswerAverageMs = 10_000;
+
+function PaceIllustration({ fast, progress }: { fast: boolean; progress: number }) {
+  const reducedMotion = useReducedMotion();
+  const Icon = fast ? Gauge : Sparkles;
+
+  return <div className="pace-illustration" data-pace={fast ? 'fast' : 'steady'} aria-hidden="true">
+    <motion.div className="pace-icon" initial={reducedMotion ? false : { opacity: 0, scale: 0.78, y: 10 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: reducedMotion ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] }}>
+      <Icon size={48} strokeWidth={1.7} />
+    </motion.div>
+    <div className="pace-track">
+      <motion.span style={{ width: progress * 100 + '%' }} initial={reducedMotion ? false : { scaleX: 0 }}
+        animate={{ scaleX: 1 }} transition={{ duration: reducedMotion ? 0 : 0.95, ease: [0.22, 1, 0.36, 1] }} />
+    </div>
+  </div>;
+}
 
 function MilestoneMeter({ progress, icon: Icon }: { progress: number; icon: typeof Flag }) {
   const reducedMotion = useReducedMotion();
@@ -49,6 +67,12 @@ function readAttempt(): Attempt | null {
     const backgroundStep = validAnswers(draft.answers, version) && (draft.backgroundStep === 'age' || draft.backgroundStep === 'education')
       ? draft.backgroundStep : undefined;
     const answered = draft.answers.filter((value: number | null) => value !== null).length;
+    const pace = draft.earlyPace;
+    const earlyPace = pace && Number.isInteger(pace.measured) && pace.measured >= 0 && pace.measured <= answered &&
+      Number.isFinite(pace.totalMs) && pace.totalMs >= 0 && pace.totalMs <= elapsedMs &&
+      (pace.promptStartedMs === undefined || (
+        Number.isFinite(pace.promptStartedMs) && pace.promptStartedMs >= 0 && pace.promptStartedMs <= elapsedMs
+      )) ? pace : undefined;
     const milestone = !backgroundStep && assessmentMilestones(questions.length).includes(draft.milestone) && draft.milestone === answered
       ? draft.milestone : undefined;
     const reflection = version === 2 && !backgroundStep && draft.reflection === answered && reflections[answered]
@@ -57,7 +81,7 @@ function readAttempt(): Attempt | null {
       age: ageRanges.find(item => item === draft.background?.age),
       education: educationLevels.find(item => item === draft.background?.education),
     };
-    return { ...draft, version, elapsedMs, backgroundStep, milestone, reflection, background, memorySeen: draft.memorySeen === true, openingWordSeen: draft.openingWordSeen === true };
+    return { ...draft, version, elapsedMs, earlyPace, backgroundStep, milestone, reflection, background, memorySeen: draft.memorySeen === true, openingWordSeen: draft.openingWordSeen === true };
   } catch {
     return null;
   }
@@ -68,7 +92,7 @@ function elapsedTime(clock: { accumulatedMs: number; startedAt: number | null })
 }
 
 function createAttempt(): Attempt {
-  return { id: crypto.randomUUID(), version: latestAssessmentVersion, index: 0, elapsedMs: 0, answers: questionSet(latestAssessmentVersion).map(() => null) };
+  return { id: crypto.randomUUID(), version: latestAssessmentVersion, index: 0, elapsedMs: 0, earlyPace: { totalMs: 0, measured: 0 }, answers: questionSet(latestAssessmentVersion).map(() => null) };
 }
 
 function persistAttempt(attempt: Attempt): Notice | null {
@@ -231,6 +255,9 @@ export function Assessment() {
   const milestones = assessmentMilestones(questions.length);
   const recallStimulus = attempt?.version === 1 ? questions.at(-1)?.stimulus : undefined;
   const answered = attempt?.answers.filter(answer => answer !== null).length ?? 0;
+  const firstMilestone = attempt?.milestone !== undefined && attempt.milestone === milestones[0];
+  const fastStart = firstMilestone && attempt.earlyPace?.measured === answered &&
+    attempt.earlyPace.totalMs <= answered * fastAnswerAverageMs;
   const showOpeningWord = attempt?.index === 0 && !attempt.openingWordSeen && answered === 0;
   const showDelayedMemory = Boolean(recallStimulus && attempt?.index === questions.length - 3 && !attempt.memorySeen && !attempt.backgroundStep);
   const view = [phase, attempt?.id, attempt?.index, revealed, attempt?.milestone, attempt?.reflection, attempt?.backgroundStep, showOpeningWord, showDelayedMemory].join(':');
@@ -245,6 +272,10 @@ export function Assessment() {
 
   function save(next: Attempt) {
     if (next.id === draftRef.current?.id) next = { ...next, elapsedMs: elapsedTime(clock.current) };
+    if (next.earlyPace?.promptStartedMs === undefined && next.earlyPace && next.openingWordSeen &&
+      next.index < milestones[0] && !next.reflection && !next.milestone && !next.backgroundStep) {
+      next = { ...next, earlyPace: { ...next.earlyPace, promptStartedMs: next.elapsedMs } };
+    }
     draftRef.current = next;
     setAttempt(next);
     setIssue(persistAttempt(next));
@@ -289,8 +320,12 @@ export function Assessment() {
 
     const milestone = count > answered && milestones.includes(count) ? count : undefined;
     const reflection = current.version === 2 && count > answered && reflections[count] ? count : undefined;
+    const pace = current.earlyPace;
+    const earlyPace = pace?.promptStartedMs !== undefined && current.answers[current.index] === null && current.index < milestones[0]
+      ? { totalMs: pace.totalMs + Math.max(0, elapsedTime(clock.current) - pace.promptStartedMs), measured: pace.measured + 1 }
+      : pace;
     setRevealed(false);
-    save({ ...current, answers, index: current.index + 1, milestone, reflection });
+    save({ ...current, answers, index: current.index + 1, earlyPace, milestone, reflection });
   }
 
   function answerBackground(value?: Background['age'] | Background['education']) {
@@ -350,11 +385,18 @@ export function Assessment() {
         <h1 ref={heading} tabIndex={-1}>{reflections[attempt.reflection]}</h1>
         <AnswerButtons options={agreementChoices} agreement onAnswer={() => save({ ...attempt, reflection: undefined })} />
       </section> : attempt.milestone ? <section className="assessment-milestone stack">
-        <span className="eyebrow">{answered} of {questions.length} answered</span>
-        <h1 ref={heading} tabIndex={-1}>{answered >= milestones.at(-1)! ? 'You’re nearly there' : answered >= questions.length / 2 ? 'You’ve reached the halfway point' : 'You’re off to a strong start'}</h1>
-        <MilestoneMeter progress={answered / questions.length}
-          icon={answered >= milestones.at(-1)! ? Flag : answered >= questions.length / 2 ? Sparkles : Zap} />
-        <p>{questions.length - answered} questions to go. Take them at your own pace.</p>
+        {firstMilestone ? <>
+          <h1 ref={heading} tabIndex={-1}>{fastStart ? 'Impressive speed! You’re off to a fast start.' : 'Your Mind Is Just Getting Warmed Up!'}</h1>
+          <PaceIllustration fast={fastStart} progress={answered / questions.length} />
+          <p>{fastStart
+            ? 'Being able to think quickly can help you tackle everyday challenges, notice important details, and respond effectively.'
+            : 'Every question brings you closer to discovering your cognitive strengths. Stay focused and trust your instincts.'}</p>
+        </> : <>
+          <span className="eyebrow">{answered} of {questions.length} answered</span>
+          <h1 ref={heading} tabIndex={-1}>{answered >= milestones.at(-1)! ? 'You’re nearly there' : 'You’ve reached the halfway point'}</h1>
+          <MilestoneMeter progress={answered / questions.length} icon={answered >= milestones.at(-1)! ? Flag : Sparkles} />
+          <p>{questions.length - answered} questions to go. Take them at your own pace.</p>
+        </>}
         <button className="button primary" onClick={() => save({ ...attempt, milestone: undefined })}>Continue assessment <ArrowRight size={16} /></button>
       </section> : attempt.backgroundStep ? <section className="assessment-background stack">
         <span className="eyebrow">Optional background · {attempt.backgroundStep === 'age' ? '1' : '2'} of 2</span>

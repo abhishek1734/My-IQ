@@ -79,8 +79,10 @@ export const ageRanges = ['Under 18', '18–24', '25–34', '35–44', '45–54'
 export const educationLevels = ['Some secondary school', 'Secondary school diploma', 'College or vocational training', 'Bachelor’s degree', 'Graduate degree', 'Other'] as const;
 
 export type Background = { age?: typeof ageRanges[number]; education?: typeof educationLevels[number] };
+export type EarlyAnswerPace = { totalMs: number; measured: number; promptStartedMs?: number };
 export type Attempt = {
   id: string; version: AssessmentVersion; index: number; elapsedMs: number; answers: Array<number | null>;
+  earlyPace?: EarlyAnswerPace;
   milestone?: number; reflection?: number; memorySeen?: boolean; openingWordSeen?: boolean; backgroundStep?: 'age' | 'education'; background?: Background;
 };
 export type Result = { id: string; version: AssessmentVersion; completedAt: string; answers: number[]; background?: Background };
