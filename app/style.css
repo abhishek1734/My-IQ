@@ -197,8 +197,6 @@ html:has(.mobile-nav-dialog[open]){overflow:hidden}
 @keyframes memory-countdown{to{transform:scaleX(0)}}
 .memory-countdown{color:var(--muted);font-size:14px}
 .memory-countdown strong{color:var(--heading);font-variant-numeric:tabular-nums}
-.memory-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}
-.memory-actions .text-link{font-size:14px}
 .assessment-page h1,.assessment-dialog h2{font-size:32px;line-height:40px;letter-spacing:-0.5px;font-weight:600}
 .options{display:grid;gap:10px;border:0;padding:0}
 .option{display:flex;align-items:center;min-height:52px;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;cursor:pointer}

@@ -92,12 +92,11 @@ function MemorySequence({ stimulus, heading, reveal, delayed = false }: {
   delayed?: boolean;
 }) {
   const [remaining, setRemaining] = useState(memoryDuration);
-  const [untimed, setUntimed] = useState(delayed);
   const items = stimulus.split(' · ');
   const isNumberSequence = items.every(item => /^\d+$/.test(item));
 
   useEffect(() => {
-    if (untimed) return;
+    if (delayed) return;
     const deadline = performance.now() + memoryDuration * 1000;
     const interval = window.setInterval(() => {
       setRemaining(Math.max(1, Math.ceil((deadline - performance.now()) / 1000)));
@@ -107,7 +106,7 @@ function MemorySequence({ stimulus, heading, reveal, delayed = false }: {
       window.clearInterval(interval);
       window.clearTimeout(timeout);
     };
-  }, [reveal, untimed]);
+  }, [reveal, delayed]);
 
   return <div className="memory-question stack">
     <h1 ref={heading} tabIndex={-1}>Memorize this {isNumberSequence ? 'number' : 'word'} sequence</h1>
@@ -116,13 +115,11 @@ function MemorySequence({ stimulus, heading, reveal, delayed = false }: {
       <ol className="memory-sequence" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }} aria-label={isNumberSequence ? 'Number sequence' : 'Word sequence'}>
         {items.map((item, index) => <li key={index} className={isNumberSequence ? 'number-tile' : undefined}>{item}</li>)}
       </ol>
-      {!untimed && <div className="memory-track" aria-hidden="true"><span style={{ animationDuration: memoryDuration + 's' }} /></div>}
+      {!delayed && <div className="memory-track" aria-hidden="true"><span style={{ animationDuration: memoryDuration + 's' }} /></div>}
     </div>
-    {!untimed && <p className="memory-countdown" role="timer" aria-label="Sequence countdown">Disappears in <strong>{remaining}</strong> {remaining === 1 ? 'second' : 'seconds'}</p>}
-    <div className="memory-actions">
-      {!untimed && <button className="text-link" type="button" onClick={() => setUntimed(true)}>Keep sequence visible</button>}
-      <button key={untimed ? 'untimed' : 'timed'} autoFocus={untimed} className={untimed ? 'button primary' : 'text-link'} type="button" onClick={() => reveal(true)}>{delayed ? "I’ve memorized it" : "Show question"} <ArrowRight size={16} /></button>
-    </div>
+    {delayed
+      ? <button autoFocus className="button primary" type="button" onClick={() => reveal(true)}>I’ve memorized it <ArrowRight size={16} /></button>
+      : <p className="memory-countdown" role="timer" aria-label="Sequence countdown">Disappears in <strong>{remaining}</strong> {remaining === 1 ? 'second' : 'seconds'}</p>}
   </div>;
 }
 
