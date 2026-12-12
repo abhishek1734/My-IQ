@@ -3,6 +3,7 @@ import Image from 'next/image';
 import johnsonPortrait from '../public/katherine-johnson.webp';
 import sampleReportBackground from '../public/sample-report-background.png.png';
 import { FAQ } from '../components/faq';
+import { CoffeeSupport } from '../components/coffee-support';
 
 import { ArrowDown, ArrowRight, Award, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock3, Download, Fingerprint, Grid2X2, Layers3, ListChecks, LockKeyhole, Network, ScanLine, ShieldCheck } from 'lucide-react';
 import { Footer, Header, StartButton } from '../components/site';
@@ -241,7 +242,11 @@ export default function Home() {
         <Link className="button primary" href="/assessment"><Download size={18} aria-hidden="true" /> Start the test to get your report</Link>
       </MotionSequence>
     </section>
-    <MotionSequence as="section" className="wrap section split-section" items=":scope > div > *, :scope > article" id="pricing"><div><h2>Start practicing for free.</h2><p>Take the assessment, review your practice report, and save a personal completion record in this browser.</p><Link className="text-link" href="/pricing">See pricing and membership availability <ArrowRight size={16} /></Link></div><article className="card stack"><h3>Guest practice</h3><div className="score">Free</div><p>One practice assessment, a category breakdown, and a printable completion record.</p><StartButton /></article></MotionSequence>
+    <MotionSequence as="section" className="wrap section split-section homepage-pricing" items=":scope > div > *, :scope > article" id="pricing">
+      <div><h2>Start practicing for free.</h2><p>Take the assessment, review your practice report, and save a personal completion record in this browser.</p><Link className="text-link" href="/pricing">See pricing and membership availability <ArrowRight size={16} /></Link></div>
+      <article className="card stack"><h3>Guest practice</h3><div className="score">Free</div><p>One practice assessment, a category breakdown, and a printable completion record.</p><StartButton /></article>
+      <CoffeeSupport />
+    </MotionSequence>
     <section className="tint"><MotionSequence className="wrap section reading" items=":scope > h2, .faq > details"><h2>Frequently asked questions</h2><FAQ /></MotionSequence></section>
     <section className="wrap final-section"><MotionSequence className="final-cta" items=":scope > div > *, :scope > a"><div><h2>Ready to explore your abilities?</h2><p>Try the short practice assessment at your own pace.</p></div><StartButton /></MotionSequence></section>
   </main><Footer /></>;

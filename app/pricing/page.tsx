@@ -1,5 +1,6 @@
 import { pageMetadata } from '../../lib/seo';
 import Link from 'next/link';
+import { CoffeeSupport } from '../../components/coffee-support';
 import { PublicPage, StartButton } from '../../components/site';
 import { testPlan } from '../../lib/billing';
 import { checkout, manageMembership } from './actions';
@@ -22,6 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
         {user ? <><form action={checkout} className="stack"><input type="hidden" name="price" value={plan.id} /><label className="check-row"><input type="checkbox" name="consent" required />I consent to recurring test billing of {plan.amount} every {plan.period}.</label><button className="button primary">Continue to test checkout</button></form><form action={manageMembership}><button className="button secondary">Manage test membership</button></form></> :
           <Link className="button secondary" href="/sign-in">Sign in to test checkout</Link>}
       </> : <p>Membership checkout is currently unavailable. Pricing and membership benefits will be published before subscriptions open.</p>}</article>
+      <CoffeeSupport />
     </div>
   </PublicPage>;
 }

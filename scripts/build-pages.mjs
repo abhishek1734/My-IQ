@@ -9,7 +9,7 @@ const basePath = process.env.PAGES_BASE_PATH ?? '/My-IQ';
 const origin = process.env.PAGES_ORIGIN ?? 'https://abhishek1734.github.io';
 const output = resolve(root, 'out');
 const pages = ['[topic]', 'assessment', 'dashboard', 'report', 'sample-report'];
-const publicComponents = ['assessment', 'assessment-visuals', 'faq', 'mobile-navigation', 'motion-entrance', 'report-preview', 'results', 'scroll-header', 'site', 'training'];
+const publicComponents = ['assessment', 'assessment-visuals', 'coffee-support', 'faq', 'mobile-navigation', 'motion-entrance', 'report-preview', 'results', 'scroll-header', 'site', 'training'];
 
 function write(path, content) {
   const target = join(stage, path);
@@ -41,12 +41,15 @@ try {
 import Link from 'next/link';
 import { PublicPage, StartButton } from '../../components/site';
 import { pageMetadata } from '../../lib/seo';
+${route === 'pricing' ? "import { CoffeeSupport } from '../../components/coffee-support';" : ''}
 export const metadata = pageMetadata(${JSON.stringify('/' + route)}, ${JSON.stringify(title)});
 export default function Page() {
   return <PublicPage><h1>{${JSON.stringify(title)}}</h1><div className="card stack reading">
     <p>{${JSON.stringify(description)}}</p><StartButton />
     <Link className="text-link" href="/dashboard">Open guest dashboard</Link>
-  </div></PublicPage>;
+  </div>
+  ${route === 'pricing' ? '<div className="reading section"><CoffeeSupport /></div>' : ''}
+  </PublicPage>;
 }
 `);
   }
