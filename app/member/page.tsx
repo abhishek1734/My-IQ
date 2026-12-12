@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { PublicPage } from '../../components/site';
 import { ImportAttempt } from '../../components/import-attempt';
 import { supabase } from '../../lib/supabase';
-import { isAssessmentVersion, score, validAnswers } from '../../lib/assessment';
+import { isAssessmentVersion, personalityProfile, score, validAnswers } from '../../lib/assessment';
 export const metadata = { title: 'Member dashboard', robots: { index: false, follow: false } };
 export default async function Page() {
   const client = await supabase();
@@ -14,6 +14,11 @@ export default async function Page() {
         <h3><time dateTime={item.completed_at}>{new Date(item.completed_at).toLocaleDateString('en', { dateStyle: 'long', timeZone: 'UTC' })}</time></h3>
         {score({ id: item.id, version: item.version, completedAt: item.completed_at, answers: item.answers }).map(category =>
           <div className="progress-line" key={category.category}><span>{category.category}</span><span>{category.correct} of {category.total} correct</span></div>)}
+        {item.version === 3 && <details className="stack">
+          <summary>Personality snapshot</summary>
+          <dl>{personalityProfile({ version: item.version, answers: item.answers }).map(({ trait, label, description }) =>
+            <div key={trait}><dt>{label}</dt><dd>{description}</dd></div>)}</dl>
+        </details>}
       </article>)}
   </div></PublicPage>;
 }

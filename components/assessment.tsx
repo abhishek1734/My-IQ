@@ -253,7 +253,8 @@ export function Assessment() {
   }, [phase, attempt?.id]);
   const questions = questionSet(attempt?.version ?? latestAssessmentVersion);
   const milestones = assessmentMilestones(questions.length);
-  const recallStimulus = attempt?.version === 1 ? questions.at(-1)?.stimulus : undefined;
+  const finalItem = questions.at(-1);
+  const recallStimulus = attempt?.version === 1 && finalItem && 'stimulus' in finalItem ? finalItem.stimulus : undefined;
   const answered = attempt?.answers.filter(answer => answer !== null).length ?? 0;
   const firstMilestone = attempt?.milestone !== undefined && attempt.milestone === milestones[0];
   const fastStart = firstMilestone && attempt.earlyPace?.measured === answered &&
@@ -266,7 +267,7 @@ export function Assessment() {
     previousView.current = view;
   }, [view, phase]);
 
-  const question = attempt ? questionForAttempt(attempt) : null;
+  const item = attempt ? questionForAttempt(attempt) : null;
   const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
   const seconds = String(elapsedSeconds % 60).padStart(2, '0');
 
@@ -371,7 +372,7 @@ export function Assessment() {
     </header>
     <main id="main" className="assessment-page">
     {phase === 'loading' && <p role="status">Loading assessment…</p>}
-    {phase === 'questions' && attempt && question && <div className="card assessment-card stack">
+    {phase === 'questions' && attempt && item && <div className="card assessment-card stack">
       <MotionSequence key={view} className="stack" items=":scope > section > *, :scope > :not(section)"
         revealOnMount={Boolean(attempt.milestone && !attempt.reflection && !showOpeningWord)}>
       {showOpeningWord ? <section className="opening-memory stack">
@@ -395,7 +396,9 @@ export function Assessment() {
           <span className="eyebrow">{answered} of {questions.length} answered</span>
           <h1 ref={heading} tabIndex={-1}>{answered >= milestones.at(-1)! ? 'You’re nearly there' : 'You’ve reached the halfway point'}</h1>
           <MilestoneMeter progress={answered / questions.length} icon={answered >= milestones.at(-1)! ? Flag : Sparkles} />
-          <p>{questions.length - answered} questions to go. Take them at your own pace.</p>
+          <p>{'trait' in item
+            ? 'You’ve finished the reasoning questions. The final 10 statements ask about your everyday preferences.'
+            : `${questions.length - answered} questions to go. Take them at your own pace.`}</p>
         </>}
         <button className="button primary" onClick={() => save({ ...attempt, milestone: undefined })}>Continue assessment <ArrowRight size={16} /></button>
       </section> : attempt.backgroundStep ? <section className="assessment-background stack">
@@ -405,14 +408,17 @@ export function Assessment() {
         <AnswerButtons options={attempt.backgroundStep === 'age' ? ageRanges : educationLevels}
           onAnswer={index => answerBackground(attempt.backgroundStep === 'age' ? ageRanges[index] : educationLevels[index])} />
         <button className="text-link" onClick={() => answerBackground()}>Skip question <ArrowRight size={16} /></button>
+      </section> : 'trait' in item ? <section className="assessment-background stack">
+        <h1 ref={heading} tabIndex={-1}>{item.prompt}</h1>
+        <AnswerButtons options={item.options} agreement onAnswer={answerQuestion} />
       </section> : showDelayedMemory && recallStimulus ? <MemorySequence stimulus={recallStimulus} heading={heading} delayed
           reveal={() => save({ ...attempt, memorySeen: true })} /> :
-          question.stimulus && !revealed && !(attempt.index === questions.length - 1 && attempt.memorySeen)
-          ? <MemorySequence stimulus={question.stimulus} heading={heading} reveal={setRevealed} /> : <>
-          <h1 ref={heading} tabIndex={-1}>{question.prompt}</h1>
-          <div className={question.pattern || question.visual || question.diagram ? 'visual-question' : undefined}>
-            <QuestionVisual question={question} />
-            <AnswerButtons options={question.options} onAnswer={answerQuestion} selected={attempt.answers[attempt.index]} visual={Boolean(question.pattern || question.diagram)} diagram={question.diagram} />
+          item.stimulus && !revealed && !(attempt.index === questions.length - 1 && attempt.memorySeen)
+          ? <MemorySequence stimulus={item.stimulus} heading={heading} reveal={setRevealed} /> : <>
+          <h1 ref={heading} tabIndex={-1}>{item.prompt}</h1>
+          <div className={item.pattern || item.visual || item.diagram ? 'visual-question' : undefined}>
+            <QuestionVisual question={item} />
+            <AnswerButtons options={item.options} onAnswer={answerQuestion} selected={attempt.answers[attempt.index]} visual={Boolean(item.pattern || item.diagram)} diagram={item.diagram} />
           </div>
       </>}
       </MotionSequence>

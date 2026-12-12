@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assessmentMilestones, openingWord, questionForAttempt, questionSet, questions, score, validAnswers } from '../lib/assessment.ts';
+import { assessmentMilestones, latestAssessmentVersion, openingWord, personalityProfile, questionForAttempt, questionSet, questions, score, validAnswers } from '../lib/assessment.ts';
 
 test('a complete attempt reports two answers for each of the six abilities', () => {
   const answers = questions.map(question => question.correct);
@@ -56,9 +56,42 @@ test('new results score against their own bank and cannot reuse legacy answer le
 });
 
 test('visual options and their accessible labels describe the same tiles', () => {
-  for (const question of questionSet(2).filter(question => question.diagram)) {
+  for (const question of [...questionSet(2), ...questionSet(3)].filter(question => question.diagram)) {
     const { options, diagram } = question;
     assert.equal(options.length, new Set(diagram.choices).size);
     assert.deepEqual(options, diagram.choices.map(choice => diagram.labels[choice]));
   }
+});
+
+test('the current version has 40 distinct items with five scored questions in each ability', () => {
+  const version = latestAssessmentVersion;
+  const bank = questionSet(version);
+  const answers = bank.map(item => 'correct' in item ? item.correct : 2);
+  assert.equal(bank.length, 40);
+  assert.equal(new Set(bank.map(item => item.prompt)).size, 40);
+  assert.equal(validAnswers(answers, version), true);
+  assert.equal(validAnswers(answers.slice(0, 30), version), false);
+  assert.equal(validAnswers([...answers.slice(0, 39), 5], version), false);
+  assert.equal(validAnswers(answers, 2), false);
+  assert.deepEqual(score({ version, answers }).map(({ correct, total }) => [correct, total]), Array(6).fill([5, 5]));
+});
+
+test('opposite-keyed personality responses change the snapshot independently of cognitive accuracy', () => {
+  const version = latestAssessmentVersion;
+  const bank = questionSet(version);
+  const profiles = [false, true].map(higher => ({
+    version,
+    answers: bank.map(item => 'correct' in item ? item.correct : higher === !item.reversed ? 0 : 4),
+  }));
+  assert.deepEqual(score(profiles[0]), score(profiles[1]));
+  const [lower, higher] = profiles.map(personalityProfile);
+  assert.equal(lower.length, 5);
+  assert.equal(higher.length, 5);
+  assert(lower.every((item, index) => item.trait === higher[index].trait && item.description !== higher[index].description));
+  const neutral = personalityProfile({
+    version,
+    answers: bank.map(item => 'correct' in item ? item.correct : 2),
+  });
+  assert(neutral.every(item => item.description === 'Mixed or neutral responses'));
+  assert.deepEqual(personalityProfile({ version: 2, answers: questionSet(2).map(item => item.correct) }), []);
 });

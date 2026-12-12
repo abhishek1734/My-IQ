@@ -49,11 +49,12 @@ small,.score-top small{color:var(--muted)}
 .report-icon,.tile-icon{display:grid;place-items:center;flex:none;color:var(--primary);background:var(--light);width:40px;height:40px;border-radius:11px}
 .sample{margin-left:auto;flex:none;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:3px 8px;color:var(--muted);font-size:10px;font-weight:650}
 .score-box{border:1px solid var(--border);border-radius:13px;padding:12px}
+.sample-score-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:12px}
+.sample-score-grid span{height:14px;background:var(--light);border-radius:4px}
+.sample-score-grid .is-correct{background:var(--primary)}
 .score-top{display:flex;justify-content:space-between;align-items:flex-start}
 .score{color:var(--primary);font-size:39px;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
 .icon-button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--border);border-radius:10px}
-.curve{display:block;width:100%;height:auto;margin-top:1px}
-.axis{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:-7px}
 .chart-note{font-size:12px;margin:8px 0 0}
 .profile{margin-top:14px}
 .profile-title,.bar-row>span:first-child{display:flex;align-items:center;gap:6px}
@@ -191,7 +192,7 @@ html:has(.mobile-nav-dialog[open]){overflow:hidden}
 .memory-panel{width:100%;max-width:430px;margin-inline:auto;padding:clamp(10px,3vw,20px);border:1px solid var(--border);border-radius:18px;background:var(--light)}
 .memory-sequence{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.5vw,12px);list-style:none;margin:0;padding:0}
 .memory-sequence li{display:grid;place-content:center;min-height:clamp(52px,10vw,76px);padding:4px;border:1px solid var(--border);border-radius:12px;background:white;color:var(--heading);font-size:clamp(12px,2vw,18px);font-weight:700;overflow-wrap:anywhere}
-.memory-sequence .number-tile{font-size:clamp(24px,5vw,34px);font-variant-numeric:tabular-nums}
+.memory-sequence .number-tile{padding-inline:2px;font-size:clamp(24px,5vw,34px);font-variant-numeric:tabular-nums}
 .memory-track{height:4px;background:#dbe6f6;border-radius:999px;margin-top:16px;overflow:hidden}
 .memory-track span{display:block;height:100%;background:var(--primary);transform-origin:left;border-radius:inherit;animation:memory-countdown linear forwards}
 @keyframes memory-countdown{to{transform:scaleX(0)}}

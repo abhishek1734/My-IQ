@@ -22,12 +22,13 @@ export const metadata = {
   ...(googleVerification ? { verification: { google: googleVerification } } : {}),
 };
 
-const currentQuestions = questionSet(latestAssessmentVersion);
+const assessmentItems = questionSet(latestAssessmentVersion);
+const currentQuestions = assessmentItems.filter(item => 'category' in item);
 
 const steps = [
   {
     title: 'Take the assessment',
-    text: `Work through ${currentQuestions.length} scored questions at your own pace, from visual patterns to memory and reasoning.`,
+    text: `Answer ${currentQuestions.length} cognitive questions and ${assessmentItems.length - currentQuestions.length} personality prompts at your own pace.`,
     illustration: <div className="step-illustration step-illustration-puzzle" aria-hidden="true">
       <div className="step-preview step-puzzle">
         <span className="step-puzzle-circle" /><span className="step-puzzle-square" />
@@ -37,11 +38,11 @@ const steps = [
   },
   {
     title: 'Explore your results',
-    text: 'See how many answers you got right and review your performance by ability.',
+    text: 'See how many answers you got right and review your personality snapshot.',
     illustration: <div className="step-illustration step-illustration-score" aria-hidden="true">
       <div className="step-preview step-score">
-        <div><span>Practice score</span><strong>12<small> / 16</small></strong><span>Correct answers</span></div>
-        <div className="step-score-ring"><span>75%</span></div>
+        <div><span>Practice score</span><strong>24<small> / {currentQuestions.length}</small></strong><span>Correct answers</span></div>
+        <div className="step-score-ring"><span>80%</span></div>
       </div>
     </div>,
   },
@@ -74,7 +75,7 @@ export default function Home() {
     <section className="hero"><MotionSequence className="wrap hero-grid" items=".hero-copy > *, .report-stage" revealOnMount>
       <div className="hero-copy">
         <h1>Discover how<br className="desktop-break" /> your <em>mind works.</em></h1>
-        <p>Take a short online cognitive assessment and get a personal report showing how you performed across six abilities, including reasoning and memory.</p>
+        <p>Explore how you reason, remember, and solve problems. Get a personal report across six cognitive abilities and a snapshot of your everyday preferences.</p>
         <div className="hero-desktop-start"><StartButton /></div>
         <div className="hero-mobile-start" role="group" aria-labelledby="gender-start-label">
           <p id="gender-start-label">Select your gender to start</p>
@@ -83,7 +84,7 @@ export default function Home() {
             <Link className="button primary" href="/assessment">Female</Link>
           </div>
         </div>
-        <div className="hero-meta"><span><Clock3 size={16} /> About 5 minutes</span><span><LockKeyhole size={16} /> No account required</span></div>
+        <div className="hero-meta"><span><Clock3 size={16} /> About 15–20 minutes</span><span><LockKeyhole size={16} /> No account required</span></div>
       </div>
       <ReportPreview />
     </MotionSequence></section>
