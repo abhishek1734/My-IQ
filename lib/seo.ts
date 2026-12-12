@@ -11,7 +11,7 @@ const publicPages = {
   '/methodology': ['Cognitive Assessment Scoring and Methodology', 'Learn what Cogniva’s cognitive assessment measures, how correct answers are scored, and what the results can tell you.'],
   '/training': ['Memory, Attention and Pattern Exercises', 'Try short Cogniva exercises for working memory, attention, and pattern recognition.'],
   '/courses': ['Cognitive Skills Learning Library', 'Read short lessons on number patterns, logical reasoning, and how to interpret your cognitive assessment results.'],
-  '/pricing': ['Pricing and Free Assessment', 'See what the free Cogniva assessment includes and check current membership availability.'],
+  '/pricing': ['Pricing and Free Assessment', 'See what the free Cogniva assessment includes and how to support Cogniva.'],
   '/about': ['About the Cognitive Assessment', 'Learn about Cogniva’s online cognitive assessment, six-ability reports, and practice exercises.'],
   '/faq': ['Cognitive Assessment FAQ', 'Find answers about assessment length, scoring, saved results, and what Cogniva measures.'],
   '/privacy': ['Privacy and Assessment Data', 'Learn how Cogniva handles guest results, optional responses, and assessment data stored in your browser.'],
